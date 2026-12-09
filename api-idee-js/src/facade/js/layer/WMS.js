@@ -52,7 +52,8 @@ class WMS extends LayerBase {
    * y aparecería como no visible.
    * - displayInLayerSwitcher: Indica si la capa se muestra en el selector de capas.
    * - url: url del servicio WFS.
-   * - queryable: Indica si la capa es consultable.
+   * - extract: Indica si la capa es consultable. Por defecto, true.
+   * - queryable: Alias de "extract" (obsoleto).
    * - version: Versión WMS.
    * - tiled: Verdadero si queremos dividir la capa en tiles, falso en caso contrario.
    * - type: Tipo de la capa.
@@ -116,7 +117,6 @@ class WMS extends LayerBase {
     const optionsVar = {
       visibility: parameters.visibility,
       ...options,
-      queryable: parameters.queryable,
       displayInLayerSwitcher: parameters.displayInLayerSwitcher,
       useCapabilities: parameters.useCapabilities,
       isWMSfull: parameters.name === undefined,
@@ -129,6 +129,17 @@ class WMS extends LayerBase {
     // calls the super constructor
     super(parameters, impl);
     this.constructorParameters = { userParameters, options, vendorOptions };
+
+    /**
+     * WMS extract: indicador común de capa consultable (GetFeatureInfo).
+     * "queryable" se admite como alias, en el 1º o en el 2º objeto. Por defecto, verdadero.
+     */
+    this.extract = LayerBase.resolveExtract(
+      options.extract,
+      options.queryable,
+      parameters.extract,
+      parameters.queryable,
+    ) ?? true;
 
     /**
      * WMS legend: Nombre asociado en el árbol de contenido, si usamos uno.
@@ -175,6 +186,8 @@ class WMS extends LayerBase {
      * WMS options: Opciones WMS.
      */
     this.options = optionsVar;
+    // Retrocompatibilidad: "options.queryable" refleja el valor resuelto de "extract".
+    this.options.queryable = this.extract;
 
     /**
      * Capa WMC padre.
@@ -615,6 +628,41 @@ class WMS extends LayerBase {
     }
 
     return equals;
+  }
+
+  /**
+   * Devuelve el valor de la propiedad "extract", que indica si la capa es consultable.
+   *
+   * @function
+   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
+   * @api
+   */
+  get extract() {
+    return this.getImpl().extract;
+  }
+
+  /**
+   * Sobrescribe el valor de la propiedad "extract". Las cadenas "true"
+   * y "false" se convierten a booleano; cualquier otro valor se conserva
+   * (p. ej. las opciones de visualización de XYZ/TMS).
+   *
+   * @function
+   * @param {Boolean|String} newExtract Nuevo valor.
+   * @api
+   */
+  set extract(newExtract) {
+    let value = newExtract;
+    if (isString(value)) {
+      const norm = normalize(value);
+      if (norm === 'true' || norm === 'false') {
+        value = (norm === 'true');
+      }
+    }
+    this.getImpl().extract = value;
+    // Retrocompatibilidad: "options.queryable" se mantiene sincronizado con "extract".
+    if (this.options) {
+      this.options.queryable = value;
+    }
   }
 
   /**

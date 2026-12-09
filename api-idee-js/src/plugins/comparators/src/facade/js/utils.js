@@ -301,7 +301,7 @@ export const transformToLayers = (layers, index) => {
       legend: urlLayer[4],
       matrixSet: urlLayer[3],
       isBase: false, // Es una capa Overlay -> zIndex > 0
-      queryable: false, // No GetFeatureInfo
+      extract: false, // No GetFeatureInfo
       visibility: false, // Visible a false por defecto
       format: urlLayer[5],
       useCapabilities: urlLayer[6] === 'true' || false,

@@ -503,7 +503,7 @@ class GenericRaster extends LayerBase {
    * @expose
    */
   isQueryable() {
-    return (this.options.queryable !== false);
+    return this.extract !== false;
   }
 
   /**

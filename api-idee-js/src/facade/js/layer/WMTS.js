@@ -4,7 +4,7 @@
  */
 import WMTSImpl from 'impl/layer/WMTS';
 import {
-  isUndefined, isNullOrEmpty, isObject, isString,
+  isUndefined, isNullOrEmpty, isObject, isString, normalize,
 } from '../util/Utils';
 import Exception from '../exception/exception';
 import LayerBase from './Layer';
@@ -138,6 +138,17 @@ class WMTS extends LayerBase {
     this.constructorParameters = { userParameters, options, vendorOptions };
 
     /**
+     * WMTS extract: indicador común de capa consultable (GetFeatureInfo).
+     * "queryable" se admite como alias, en el 1º o en el 2º objeto. Por defecto, verdadero.
+     */
+    this.extract = LayerBase.resolveExtract(
+      options.extract,
+      options.queryable,
+      parameters.extract,
+      parameters.queryable,
+    ) ?? true;
+
+    /**
      * WMTS matrixSet: "MatrixSet" definido por los metadatos del servicio.
      */
     this.matrixSet = parameters.matrixSet;
@@ -151,6 +162,8 @@ class WMTS extends LayerBase {
      * WMTS options: Opciones de capas de WMTS.
      */
     this.options = optionsVar;
+    // Retrocompatibilidad: "options.queryable" refleja el valor resuelto de "extract".
+    this.options.queryable = this.extract;
 
     /**
      * WMTS options: Define si se realiza la petición GetCapabilities.
@@ -348,6 +361,41 @@ class WMTS extends LayerBase {
    */
   setFormat(newFormat) {
     this.options.format = newFormat;
+  }
+
+  /**
+   * Devuelve el valor de la propiedad "extract", que indica si la capa es consultable.
+   *
+   * @function
+   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
+   * @api
+   */
+  get extract() {
+    return this.getImpl().extract;
+  }
+
+  /**
+   * Sobrescribe el valor de la propiedad "extract". Las cadenas "true"
+   * y "false" se convierten a booleano; cualquier otro valor se conserva
+   * (p. ej. las opciones de visualización de XYZ/TMS).
+   *
+   * @function
+   * @param {Boolean|String} newExtract Nuevo valor.
+   * @api
+   */
+  set extract(newExtract) {
+    let value = newExtract;
+    if (isString(value)) {
+      const norm = normalize(value);
+      if (norm === 'true' || norm === 'false') {
+        value = (norm === 'true');
+      }
+    }
+    this.getImpl().extract = value;
+    // Retrocompatibilidad: "options.queryable" se mantiene sincronizado con "extract".
+    if (this.options) {
+      this.options.queryable = value;
+    }
   }
 
   /**

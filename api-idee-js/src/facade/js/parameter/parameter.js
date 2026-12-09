@@ -2124,7 +2124,11 @@ export const getQueryableWMS = (parameter) => {
       queryable = params[9].trim();
     }
   } else if (isObject(parameter)) {
-    queryable = normalize(parameter.queryable);
+    if (isUndefined(parameter.extract)) {
+      queryable = normalize(parameter.queryable);
+    } else {
+      queryable = normalize(parameter.extract);
+    }
   } else {
     Exception(`El parámetro no es de un tipo soportado: ${typeof parameter}`);
   }
@@ -2961,7 +2965,11 @@ export const getQueryableWMTS = (parameter) => {
       queryable = params[8].trim();
     }
   } else if (isObject(parameter)) {
-    queryable = normalize(parameter.queryable);
+    if (isUndefined(parameter.extract)) {
+      queryable = normalize(parameter.queryable);
+    } else {
+      queryable = normalize(parameter.extract);
+    }
   } else {
     Exception(`El parámetro no es de un tipo soportado: ${typeof parameter}`);
   }

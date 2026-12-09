@@ -726,6 +726,19 @@ class LayerBase extends Base {
   }
 
   /**
+   * Resuelve el valor de "extract" a partir de varios candidatos (el primero
+   * definido gana). Sirve para admitir "queryable" como alias de "extract".
+   *
+   * @function
+   * @param {...(Boolean|String|undefined)} candidates Candidatos por orden de prioridad.
+   * @return {Boolean|String|undefined} Primer valor definido.
+   * @api
+   */
+  static resolveExtract(...candidates) {
+    return candidates.find((value) => !isUndefined(value) && value !== null);
+  }
+
+  /**
    * Este método indica si la capa es consultable.
    *
    * @function

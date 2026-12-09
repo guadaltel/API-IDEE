@@ -4,7 +4,7 @@
 import GenericRasterImpl from 'impl/layer/GenericRaster';
 import Utils from 'impl/util/Utils';
 import {
-  isUndefined, isArray, isNullOrEmpty, isFunction, isObject, isString,
+  isUndefined, isArray, isNullOrEmpty, isFunction, isObject, isString, normalize,
 } from '../util/Utils';
 import Exception from '../exception/exception';
 import LayerBase from './Layer';
@@ -51,7 +51,8 @@ class GenericRaster extends LayerBase {
    * - sldBody: Parámetros "ol.source.ImageWMS"
    * - minZoom: Zoom mínimo aplicable a la capa.
    * - maxZoom: Zoom máximo aplicable a la capa.
-   * - queryable: Indica si la capa es consultable.
+   * - extract: Indica si la capa es consultable. Por defecto, true.
+   * - queryable: Alias de "extract" (obsoleto).
    * - minScale: Escala mínima.
    * - maxScale: Escala máxima.
    * - minResolution: Resolución mínima.
@@ -114,6 +115,17 @@ class GenericRaster extends LayerBase {
     // calls the super constructor
     super(params, impl);
     this.constructorParameters = { userParameters, options, vendorOptions };
+
+    /**
+     * GenericRaster extract: indicador común de capa consultable. Solo tiene
+     * efecto con fuentes WMS o WMTS. "queryable" se admite como alias. Por defecto, verdadero.
+     */
+    this.extract = LayerBase.resolveExtract(
+      options.extract,
+      options.queryable,
+      params.extract,
+      params.queryable,
+    ) ?? true;
 
     // Los minZoom y minZoom anteriormente se configuraban en "super", por "params".
     /**
@@ -276,6 +288,37 @@ class GenericRaster extends LayerBase {
     }
     const { type, ...fields } = source;
     return this.formatRestLayer_(fields, type);
+  }
+
+  /**
+   * Devuelve el valor de la propiedad "extract", que indica si la capa es consultable.
+   *
+   * @function
+   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
+   * @api
+   */
+  get extract() {
+    return this.getImpl().extract;
+  }
+
+  /**
+   * Sobrescribe el valor de la propiedad "extract". Las cadenas "true"
+   * y "false" se convierten a booleano; cualquier otro valor se conserva
+   * (p. ej. las opciones de visualización de XYZ/TMS).
+   *
+   * @function
+   * @param {Boolean|String} newExtract Nuevo valor.
+   * @api
+   */
+  set extract(newExtract) {
+    let value = newExtract;
+    if (isString(value)) {
+      const norm = normalize(value);
+      if (norm === 'true' || norm === 'false') {
+        value = (norm === 'true');
+      }
+    }
+    this.getImpl().extract = value;
   }
 }
 
