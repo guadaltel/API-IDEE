@@ -772,6 +772,9 @@ class LayerBase extends Base {
   /**
    * Resuelve el valor de "extract" a partir de varios candidatos (el primero
    * definido gana). Sirve para admitir "queryable" como alias de "extract".
+   * Los candidatos se pasan por parejas (extract, queryable, extract, queryable...):
+   * si el valor resuelto ocupa una posición de "queryable" se avisa por consola
+   * de que ese parámetro está obsoleto.
    *
    * @function
    * @param {...(Boolean|String|undefined)} candidates Candidatos por orden de prioridad.
@@ -779,7 +782,12 @@ class LayerBase extends Base {
    * @api
    */
   static resolveExtract(...candidates) {
-    return candidates.find((value) => !isUndefined(value) && value !== null);
+    const index = candidates.findIndex((value) => !isUndefined(value) && value !== null);
+    if (index % 2 === 1) {
+      // eslint-disable-next-line no-console
+      console.warn(getValue('exception').queryable_deprecated);
+    }
+    return candidates[index];
   }
 
   /**
