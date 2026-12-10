@@ -87,7 +87,7 @@ class WMC110 extends XML {
     };
     // Solo se aplica si el atributo existe; si no, la capa conserva el valor por defecto.
     if (node.hasAttribute('queryable')) {
-      layerInfo.options.queryable = (node.getAttribute('queryable') === '1');
+      layerInfo.options.extract = (node.getAttribute('queryable') === '1');
     }
     this.runChildNodes(layerInfo, node);
     // set properties common to multiple objects on layer options/params
