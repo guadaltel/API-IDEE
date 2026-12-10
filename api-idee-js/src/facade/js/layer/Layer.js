@@ -834,32 +834,28 @@ class LayerBase extends Base {
    *
    * @function
    * @deprecated Este método ha quedado obsoleto, se recomienda usar "isExtractable".
-   * @return {Boolean} Devuelve si la capa es consultable.
+   * @return {Boolean} Igual que "isExtractable".
    * @api
    * @export
    */
   isQueryable() {
     // eslint-disable-next-line no-console
     console.warn(getValue('exception').isQueryable_deprecated);
-    // checks if the implementation can manage this method
-    if (isUndefined(this.getImpl().isQueryable)) {
-      Exception(getValue('exception').isqueryable_method);
-    }
-
-    return this.getImpl().isQueryable();
+    return this.isExtractable();
   }
 
   /**
-   * Este método devuelve el valor de la propiedad "extract" de la capa, que
-   * indica si es consultable. Sustituye al método obsoleto "isQueryable".
+   * Este método indica si la capa es consultable (su propiedad "extract" no es
+   * falsa). Las capas que no soportan "extract" devuelven falso. Sustituye al
+   * método obsoleto "isQueryable".
    *
    * @function
-   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
+   * @return {Boolean} Verdadero si la capa es consultable.
    * @api
    * @export
    */
   isExtractable() {
-    return this.extract;
+    return this.extract !== false;
   }
 
   /**
