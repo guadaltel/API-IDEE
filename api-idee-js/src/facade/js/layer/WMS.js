@@ -135,10 +135,10 @@ class WMS extends LayerBase {
      * "queryable" se admite como alias, en el 1º o en el 2º objeto. Por defecto, verdadero.
      */
     this.extract = LayerBase.resolveExtract(
-      options.extract,
-      options.queryable,
       parameters.extract,
       parameters.queryable,
+      options.extract,
+      options.queryable,
     ) ?? true;
 
     /**
@@ -631,41 +631,6 @@ class WMS extends LayerBase {
   }
 
   /**
-   * Devuelve el valor de la propiedad "extract", que indica si la capa es consultable.
-   *
-   * @function
-   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
-   * @api
-   */
-  get extract() {
-    return this.getImpl().extract;
-  }
-
-  /**
-   * Sobrescribe el valor de la propiedad "extract". Las cadenas "true"
-   * y "false" se convierten a booleano; cualquier otro valor se conserva
-   * (p. ej. las opciones de visualización de XYZ/TMS).
-   *
-   * @function
-   * @param {Boolean|String} newExtract Nuevo valor.
-   * @api
-   */
-  set extract(newExtract) {
-    let value = newExtract;
-    if (isString(value)) {
-      const norm = normalize(value);
-      if (norm === 'true' || norm === 'false') {
-        value = (norm === 'true');
-      }
-    }
-    this.getImpl().extract = value;
-    // Retrocompatibilidad: "options.queryable" se mantiene sincronizado con "extract".
-    if (this.options) {
-      this.options.queryable = value;
-    }
-  }
-
-  /**
    * Este método devuelve la cadena de carga REST de la capa.
    *
    * @function
@@ -680,7 +645,7 @@ class WMS extends LayerBase {
     const options = this.options || {};
     let queryable;
     try {
-      queryable = this.isQueryable();
+      queryable = this.extract !== false;
     } catch (error) {
       queryable = undefined;
     }

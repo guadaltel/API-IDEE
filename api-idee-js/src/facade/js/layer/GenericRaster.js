@@ -4,7 +4,7 @@
 import GenericRasterImpl from 'impl/layer/GenericRaster';
 import Utils from 'impl/util/Utils';
 import {
-  isUndefined, isArray, isNullOrEmpty, isFunction, isObject, isString, normalize,
+  isUndefined, isArray, isNullOrEmpty, isFunction, isObject, isString,
 } from '../util/Utils';
 import Exception from '../exception/exception';
 import LayerBase from './Layer';
@@ -288,37 +288,6 @@ class GenericRaster extends LayerBase {
     }
     const { type, ...fields } = source;
     return this.formatRestLayer_(fields, type);
-  }
-
-  /**
-   * Devuelve el valor de la propiedad "extract", que indica si la capa es consultable.
-   *
-   * @function
-   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
-   * @api
-   */
-  get extract() {
-    return this.getImpl().extract;
-  }
-
-  /**
-   * Sobrescribe el valor de la propiedad "extract". Las cadenas "true"
-   * y "false" se convierten a booleano; cualquier otro valor se conserva
-   * (p. ej. las opciones de visualización de XYZ/TMS).
-   *
-   * @function
-   * @param {Boolean|String} newExtract Nuevo valor.
-   * @api
-   */
-  set extract(newExtract) {
-    let value = newExtract;
-    if (isString(value)) {
-      const norm = normalize(value);
-      if (norm === 'true' || norm === 'false') {
-        value = (norm === 'true');
-      }
-    }
-    this.getImpl().extract = value;
   }
 }
 

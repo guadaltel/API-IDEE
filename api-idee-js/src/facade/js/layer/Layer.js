@@ -764,20 +764,77 @@ class LayerBase extends Base {
   }
 
   /**
+   * Devuelve el valor de la propiedad "extract", que indica si la capa es
+   * consultable. Las capas que no soportan "extract" devuelven siempre falso.
+   *
+   * @function
+   * @getter
+   * @return {Boolean|String} Valor de la propiedad "extract".
+   * @api
+   */
+  get extract() {
+    const { extract } = this.getImpl();
+    return isUndefined(extract) || extract === null ? false : extract;
+  }
+
+  /**
+   * Sobrescribe el valor de la propiedad "extract". Las cadenas "true"
+   * y "false" se convierten a booleano; cualquier otro valor se conserva
+   * (p. ej. las opciones de visualización de XYZ/TMS).
+   *
+   * @function
+   * @setter
+   * @param {Boolean|String} newExtract Nuevo valor.
+   * @api
+   */
+  set extract(newExtract) {
+    let value = newExtract;
+    if (isNullOrEmpty(value)) {
+      value = true;
+    } else if (isString(value)) {
+      const norm = normalize(value);
+      if (norm === 'true' || norm === 'false') {
+        value = (norm === 'true');
+      }
+    }
+    this.getImpl().extract = value;
+    // Retrocompatibilidad: "options.queryable" se mantiene sincronizado con "extract".
+    if (isObject(this.options) && !isUndefined(this.options.queryable)) {
+      this.options.queryable = value;
+    }
+  }
+
+  /**
    * Este método indica si la capa es consultable.
    *
    * @function
+   * @deprecated Este método ha quedado obsoleto, se recomienda usar "isExtractable".
    * @return {Boolean} Devuelve si la capa es consultable.
    * @api
    * @export
    */
   isQueryable() {
+    // eslint-disable-next-line no-console
+    console.warn(getValue('exception').isQueryable_deprecated);
     // checks if the implementation can manage this method
     if (isUndefined(this.getImpl().isQueryable)) {
       Exception(getValue('exception').isqueryable_method);
     }
 
     return this.getImpl().isQueryable();
+  }
+
+  /**
+   * Este método devuelve el valor de la propiedad "extract" de la capa, que
+   * indica si es consultable. Sustituye al método obsoleto "isQueryable".
+   *
+   * @function
+   * @return {Boolean|String|undefined} Valor de la propiedad "extract".
+   * @api
+   * @export
+   */
+  isExtractable() {
+    return this.extract;
   }
 
   /**

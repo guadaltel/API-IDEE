@@ -2116,26 +2116,26 @@ export const getDisplayInLayerSwitcherWMS = (parameter) => {
  * @api
  */
 export const getQueryableWMS = (parameter) => {
-  let queryable;
+  let extract;
   let params;
   if (isString(parameter)) {
     if (/^WMS\*[^*]+\*[^*]+\*[^*]+\*(true|false)\*(true|false)\*.*\*(\d\.\d\.\d)\*(true|false)\*(true|false)/i.test(parameter)) {
       params = parameter.split(/\*/);
-      queryable = params[9].trim();
+      extract = params[9].trim();
     }
   } else if (isObject(parameter)) {
     if (isUndefined(parameter.extract)) {
-      queryable = normalize(parameter.queryable);
+      extract = normalize(parameter.queryable);
     } else {
-      queryable = normalize(parameter.extract);
+      extract = normalize(parameter.extract);
     }
   } else {
     Exception(`El parámetro no es de un tipo soportado: ${typeof parameter}`);
   }
-  if (!isNullOrEmpty(queryable)) {
-    queryable = /^1|(true)$/i.test(queryable);
+  if (!isNullOrEmpty(extract)) {
+    extract = /^1|(true)$/i.test(extract);
   }
-  return queryable;
+  return extract;
 };
 
 /**
@@ -2957,26 +2957,26 @@ export const getDisplayInLayerSwitcherWMTS = (parameter) => {
  * @api
  */
 export const getQueryableWMTS = (parameter) => {
-  let queryable;
+  let extract;
   let params;
   if (isString(parameter)) {
     if (/^WMTS\*[^*]+\*[^*]+\*[^*]*\*[^*]*\*(true|false)\*(image\/.*)\*(true|false)\*(true|false)/i.test(parameter)) {
       params = parameter.split(/\*/);
-      queryable = params[8].trim();
+      extract = params[8].trim();
     }
   } else if (isObject(parameter)) {
     if (isUndefined(parameter.extract)) {
-      queryable = normalize(parameter.queryable);
+      extract = normalize(parameter.queryable);
     } else {
-      queryable = normalize(parameter.extract);
+      extract = normalize(parameter.extract);
     }
   } else {
     Exception(`El parámetro no es de un tipo soportado: ${typeof parameter}`);
   }
-  if (!isNullOrEmpty(queryable)) {
-    queryable = /^1|(true)$/i.test(queryable);
+  if (!isNullOrEmpty(extract)) {
+    extract = /^1|(true)$/i.test(extract);
   }
-  return queryable;
+  return extract;
 };
 
 /**
