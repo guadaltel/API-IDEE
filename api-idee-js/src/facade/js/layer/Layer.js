@@ -10,6 +10,7 @@ import {
 } from '../util/Utils';
 import { getValue } from '../i18n/language';
 import * as EventType from '../event/eventtype';
+import * as LayerType from './Type';
 
 // No copia estado a diferencia de Base.clone()
 const autoRefreshTimers = new WeakMap();
@@ -751,6 +752,24 @@ class LayerBase extends Base {
   }
 
   /**
+   * Tipos de capa que no soportan "extract".
+   *
+   * @function
+   * @return {Array<String>} Tipos de capa sin soporte de "extract".
+   * @api
+   */
+  static get EXTRACT_UNSUPPORTED_TYPES() {
+    return [
+      LayerType.OSM,
+      LayerType.MBTiles,
+      LayerType.GeoPackageTile,
+      LayerType.WMC,
+      LayerType.LayerGroup,
+      LayerType.Terrain,
+    ];
+  }
+
+  /**
    * Resuelve el valor de "extract" a partir de varios candidatos (el primero
    * definido gana). Sirve para admitir "queryable" como alias de "extract".
    *
@@ -782,12 +801,18 @@ class LayerBase extends Base {
    * y "false" se convierten a booleano; cualquier otro valor se conserva
    * (p. ej. las opciones de visualización de XYZ/TMS).
    *
+   * Las capas que no soportan "extract" (OSM, MBTiles, GeoPackageTile, WMC,
+   * LayerGroup y Terrain) ignoran la asignación y siguen devolviendo falso.
+   *
    * @function
    * @setter
    * @param {Boolean|String} newExtract Nuevo valor.
    * @api
    */
   set extract(newExtract) {
+    if (LayerBase.EXTRACT_UNSUPPORTED_TYPES.includes(this.type)) {
+      return;
+    }
     let value = newExtract;
     if (isNullOrEmpty(value)) {
       value = true;
