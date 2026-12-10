@@ -11,7 +11,6 @@ import {
   CustomDataSource,
   Ellipsoid,
   EllipsoidalOccluder,
-  HeightReference,
   PolygonHierarchy,
   PolylineDashMaterialProperty,
   SceneTransforms,
@@ -29,6 +28,7 @@ import { isNullOrEmpty } from '../../../../facade/js/util/Utils';
 const POLYGON = 'Polygon';
 const COLOR_FINAL = Color.fromCssColorString('#337ceb');
 const COLOR_SKETCH = Color.fromCssColorString('#b54d01');
+const CLOSE_TOLERANCE_PX = 12; // píxeles, como snapTolerance de ol/interaction/Draw
 const MIN_VERTEX_DISTANCE = 0.01; // metros, evita vértices duplicados (doble clic)
 
 /**
@@ -245,7 +245,7 @@ class Measure extends Control {
     this.draw_ = this.createIteractionDraw_();
     this.active = true;
     this.createMeasureTooltip_();
-    viewer.canvas.style.cursor = 'crosshair';
+    document.body.style.cursor = 'crosshair';
     document.addEventListener('keyup', this.onKeyUp_);
   }
 
@@ -283,7 +283,7 @@ class Measure extends Control {
   deactivate() {
     const viewer = this.facadeMap_ && this.facadeMap_.getMapImpl();
     if (viewer && !viewer.isDestroyed()) {
-      viewer.canvas.style.cursor = 'default';
+      document.body.style.cursor = 'default';
       if (this.previousDoubleClick_) {
         viewer.screenSpaceEventHandler.setInputAction(
           this.previousDoubleClick_,
@@ -330,9 +330,10 @@ class Measure extends Control {
   createIteractionDraw_() {
     const draw = new ScreenSpaceEventHandler(this.facadeMap_.getMapImpl().scene.canvas);
     draw.setInputAction(this.onDrawClick_.bind(this), ScreenSpaceEventType.LEFT_CLICK);
-    draw.setInputAction(this.pointerMoveHandler_.bind(this), ScreenSpaceEventType.MOUSE_MOVE);
+    draw.setInputAction((evt) => {
+      this.pointerMoveHandler_({ coordinate: this.pickCoordinate_(evt.endPosition) });
+    }, ScreenSpaceEventType.MOUSE_MOVE);
     draw.setInputAction(this.finishDraw_.bind(this), ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
-    draw.setInputAction(this.finishDraw_.bind(this), ScreenSpaceEventType.RIGHT_CLICK);
     return draw;
   }
 
@@ -403,11 +404,20 @@ class Measure extends Control {
     }
     const { positions } = this.currentFeature_;
     const last = positions[positions.length - 1];
-    if (last && Cartesian3.distance(last, position) < MIN_VERTEX_DISTANCE) return;
+    if (last && Cartesian3.distance(last, position) < MIN_VERTEX_DISTANCE) {
+      // Como en OL: volver a pulsar el último vértice cierra la geometría
+      this.finishDraw_();
+      return;
+    }
+    // Como en OL: pulsar el primer vértice de un polígono lo cierra
+    if (this.type_ === POLYGON && positions.length >= 3
+      && this.isNearPixel_(positions[0], evt.position)) {
+      this.finishDraw_();
+      return;
+    }
 
     positions.push(position);
     this.currentFeature_.cursor = position;
-    this.currentFeature_.entities.push(this.addVertexEntity_(position, COLOR_SKETCH));
     this.onGeometryChange_();
   }
 
@@ -424,7 +434,7 @@ class Measure extends Control {
   }
 
   /**
-   * Finishes the drawing (double click / right click). A geometry without enough
+   * Finishes the drawing (double click). A geometry without enough
    * vertices is discarded.
    *
    * @private
@@ -439,7 +449,24 @@ class Measure extends Control {
       this.measureTooltip_.setPosition(null);
       return;
     }
-    this.onDrawEnd_();
+    this.onDrawEnd_({ feature: this.currentFeature_ });
+  }
+
+  /**
+   * Whether a position is within CLOSE_TOLERANCE_PX pixels of a screen point.
+   *
+   * @private
+   * @function
+   * @param {Cesium.Cartesian3} position - World position
+   * @param {Cesium.Cartesian2} pixel - Screen point
+   * @return {boolean}
+   */
+  isNearPixel_(position, pixel) {
+    const screen = SceneTransforms.worldToWindowCoordinates(
+      this.facadeMap_.getMapImpl().scene,
+      position,
+    );
+    return !!screen && Cartesian2.distance(screen, pixel) <= CLOSE_TOLERANCE_PX;
   }
 
   /**
@@ -447,9 +474,10 @@ class Measure extends Control {
    *
    * @private
    * @function
+   * @param {Object} evt - Event draw end
    */
-  onDrawEnd_() {
-    const { positions } = this.currentFeature_;
+  onDrawEnd_(evt) {
+    const { positions } = evt.feature;
     this.removeCurrentFeature_();
     this.createFinalEntities_(positions);
 
@@ -464,10 +492,10 @@ class Measure extends Control {
    *
    * private
    * function
-   * @param {Object} evt - Event pointer move (endPosition)
+   * @param {Object} evt - Event pointer move (coordinate)
    */
   pointerMoveHandler_(evt) {
-    const coordinate = this.pickCoordinate_(evt.endPosition);
+    const { coordinate } = evt;
     if (!coordinate) return;
 
     let helpMsg = this.helpMsg_;
@@ -605,27 +633,6 @@ class Measure extends Control {
         },
       });
     }
-    positions.forEach((position) => this.addVertexEntity_(position, COLOR_FINAL));
-  }
-
-  /**
-   * @private
-   * @param {Cesium.Cartesian3} position Posición.
-   * @param {Cesium.Color} color Color.
-   * @return {Cesium.Entity} Entidad creada.
-   */
-  addVertexEntity_(position, color) {
-    return this.layer_.entities.add({
-      position,
-      point: {
-        pixelSize: 7,
-        color,
-        outlineColor: Color.WHITE,
-        outlineWidth: 1,
-        heightReference: HeightReference.CLAMP_TO_GROUND,
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      },
-    });
   }
 
   /**
