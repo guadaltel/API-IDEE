@@ -1,0 +1,83 @@
+<div id="m-xylocatorcc-panel" class="m-api-idee-tab-content m-xylocatorcc-container">
+  <div class="m-xylocatorcc-srs">
+    <div class="m-xylocatorcc-srs-title">
+      <label for="m-xylocatorcc-srs">{{translations.srs}}</label>
+      {{#if helpUrl}}
+        <a href="{{helpUrl}}" target="_blank" class="m-xylocatorcc-help g-cartografia-info" title="EPSG"></a>
+      {{/if}}
+    </div>
+    <select id="m-xylocatorcc-srs" class="dropdown">
+      {{#each projections}}
+        <option data-units="{{this.units}}" value="{{this.code}}">{{this.title}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="m-xylocatorcc-fields" data-units="m">
+    <label for="m-xylocatorcc-x">X</label>
+    <input type="text" id="m-xylocatorcc-x" placeholder="234798,13">
+    <label for="m-xylocatorcc-y">Y</label>
+    <input type="text" id="m-xylocatorcc-y" placeholder="4154570,15">
+  </div>
+  <div class="m-xylocatorcc-fields" data-units="d">
+    <label for="m-xylocatorcc-lon">{{translations.longitude}}</label>
+    <input type="text" id="m-xylocatorcc-lon" value="0">
+    <label for="m-xylocatorcc-lat">{{translations.latitude}}</label>
+    <input type="text" id="m-xylocatorcc-lat" value="0">
+  </div>
+  <div class="m-xylocatorcc-fields" data-units="dms">
+    <label for="m-xylocatorcc-lon-deg">{{translations.longitude}}</label>
+    <div>
+      <div class="m-xylocatorcc-dms-input">
+        <input type="number" id="m-xylocatorcc-lon-deg" value="0" min="0" max="180">
+        <span>º</span>
+      </div>
+      <div class="m-xylocatorcc-dms-input">
+        <input type="number" id="m-xylocatorcc-lon-min" value="0" min="0" max="59">
+        <span>'</span>
+      </div>
+      <div class="m-xylocatorcc-dms-input">
+        <input type="number" id="m-xylocatorcc-lon-sec" value="0" min="0" max="59.9999">
+        <span>''</span>
+      </div>
+      <div class="m-xylocatorcc-dms-radio">
+        <div>
+          <input type="radio" id="m-xylocatorcc-east" name="m-xylocatorcc-lon-dir" value="east" checked>
+          <label for="m-xylocatorcc-east">{{translations.east}}</label>
+        </div>
+        <div>
+          <input type="radio" id="m-xylocatorcc-west" name="m-xylocatorcc-lon-dir" value="west">
+          <label for="m-xylocatorcc-west">{{translations.west}}</label>
+        </div>
+      </div>
+    </div>
+    <label for="m-xylocatorcc-lat-deg">{{translations.latitude}}</label>
+    <div>
+      <div class="m-xylocatorcc-dms-input">
+        <input type="number" id="m-xylocatorcc-lat-deg" value="0" min="0" max="90">
+        <span>º</span>
+      </div>
+      <div class="m-xylocatorcc-dms-input">
+        <input type="number" id="m-xylocatorcc-lat-min" value="0" min="0" max="59">
+        <span>'</span>
+      </div>
+      <div class="m-xylocatorcc-dms-input">
+        <input type="number" id="m-xylocatorcc-lat-sec" value="0" min="0" max="59.9999">
+        <span>''</span>
+      </div>
+      <div class="m-xylocatorcc-dms-radio">
+        <div>
+          <input type="radio" id="m-xylocatorcc-north" name="m-xylocatorcc-lat-dir" value="north" checked>
+          <label for="m-xylocatorcc-north">{{translations.north}}</label>
+        </div>
+        <div>
+          <input type="radio" id="m-xylocatorcc-south" name="m-xylocatorcc-lat-dir" value="south">
+          <label for="m-xylocatorcc-south">{{translations.south}}</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-xylocatorcc-buttons">
+    <button type="button" id="m-xylocatorcc-locate" title="{{translations.locate}}">{{translations.locate}}</button>
+    <button type="button" class="secondary" id="m-xylocatorcc-clear" title="{{translations.remove}}">{{translations.remove}}</button>
+  </div>
+</div>

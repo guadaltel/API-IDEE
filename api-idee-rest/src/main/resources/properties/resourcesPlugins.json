@@ -227,6 +227,17 @@
       ]
     },
     {
+      "name": "locatorcc",
+      "obsolete": "false",
+      "versions": [
+        {
+          "api-idee": "latest",
+          "js": "${api-idee.url}plugins/locatorcc/locatorcc.ol.min.js",
+          "css": "${api-idee.url}plugins/locatorcc/locatorcc.ol.min.css"
+        }
+      ]
+    },
+    {
       "name": "locatorscn",
       "obsolete": "false",
       "versions": [

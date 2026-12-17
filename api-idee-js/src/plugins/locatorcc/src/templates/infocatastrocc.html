@@ -1,0 +1,94 @@
+<div id="m-infocatastrocc-panel" class="m-api-idee-tab-content m-infocatastrocc-container">
+  <div class="m-infocatastrocc-radio-group">
+    <div>
+      <input type="radio" id="m-infocatastrocc-radio-parcel" name="m-infocatastrocc-mode" value="parcel" checked>
+      <label for="m-infocatastrocc-radio-parcel">{{translations.plot_search}}</label>
+    </div>
+    <div>
+      <input type="radio" id="m-infocatastrocc-radio-cadastre" name="m-infocatastrocc-mode" value="cadastre">
+      <label for="m-infocatastrocc-radio-cadastre">{{translations.cadastre_search}}</label>
+    </div>
+  </div>
+  <div id="m-infocatastrocc-parcel-panel" class="m-infocatastrocc-fields">
+    <label for="m-infocatastrocc-province">{{translations.province}}</label>
+    <select id="m-infocatastrocc-province" class="dropdown">
+      <option value="0">{{translations.select_province}}</option>
+      <option value="02">ALBACETE</option>
+      <option value="03">ALICANTE/ALACANT</option>
+      <option value="04">ALMERÍA</option>
+      <option value="01">ARABA/ÁLAVA</option>
+      <option value="33">ASTURIAS</option>
+      <option value="05">ÁVILA</option>
+      <option value="06">BADAJOZ</option>
+      <option value="07">BALEARS, ILLES</option>
+      <option value="08">BARCELONA</option>
+      <option value="48">BIZKAIA</option>
+      <option value="09">BURGOS</option>
+      <option value="10">CÁCERES</option>
+      <option value="11">CÁDIZ</option>
+      <option value="39">CANTABRIA</option>
+      <option value="12">CASTELLÓN/CASTELLÓ</option>
+      <option value="13">CIUDAD REAL</option>
+      <option value="14">CÓRDOBA</option>
+      <option value="15">CORUÑA, A</option>
+      <option value="16">CUENCA</option>
+      <option value="20">GIPUZKOA</option>
+      <option value="17">GIRONA</option>
+      <option value="18">GRANADA</option>
+      <option value="19">GUADALAJARA</option>
+      <option value="21">HUELVA</option>
+      <option value="22">HUESCA</option>
+      <option value="23">JAÉN</option>
+      <option value="24">LEÓN</option>
+      <option value="25">LLEIDA</option>
+      <option value="27">LUGO</option>
+      <option value="28">MADRID</option>
+      <option value="29">MÁLAGA</option>
+      <option value="30">MURCIA</option>
+      <option value="31">NAVARRA</option>
+      <option value="32">OURENSE</option>
+      <option value="34">PALENCIA</option>
+      <option value="35">PALMAS, LAS</option>
+      <option value="36">PONTEVEDRA</option>
+      <option value="26">RIOJA, LA</option>
+      <option value="37">SALAMANCA</option>
+      <option value="38">SANTA CRUZ DE TENERIFE</option>
+      <option value="40">SEGOVIA</option>
+      <option value="41">SEVILLA</option>
+      <option value="42">SORIA</option>
+      <option value="43">TARRAGONA</option>
+      <option value="44">TERUEL</option>
+      <option value="45">TOLEDO</option>
+      <option value="46">VALENCIA/VALÈNCIA</option>
+      <option value="47">VALLADOLID</option>
+      <option value="49">ZAMORA</option>
+      <option value="50">ZARAGOZA</option>
+      <option value="51">CEUTA</option>
+      <option value="52">MELILLA</option>
+    </select>
+    <label for="m-infocatastrocc-municipality">{{translations.municipality}}</label>
+    <select id="m-infocatastrocc-municipality" class="dropdown">
+      <option value="0">{{translations.select_municipality}}</option>
+    </select>
+    <label for="m-infocatastrocc-polygon">{{translations.polygon}}</label>
+    <input type="text" id="m-infocatastrocc-polygon">
+    <label for="m-infocatastrocc-parcel">{{translations.parcel}}</label>
+    <input type="text" id="m-infocatastrocc-parcel">
+    <div class="m-infocatastrocc-buttons">
+      <button type="button" id="m-infocatastrocc-search-parcel" title="{{translations.search}}">{{translations.search}}</button>
+      <button type="button" class="secondary" id="m-infocatastrocc-clear-parcel" title="{{translations.remove}}">{{translations.remove}}</button>
+    </div>
+  </div>
+  <div id="m-infocatastrocc-cadastre-panel" class="m-infocatastrocc-fields" hidden>
+    <label for="m-infocatastrocc-rc">{{translations.cadastral_reference}}</label>
+    <input type="text" id="m-infocatastrocc-rc" maxlength="20">
+    <button type="button" id="m-infocatastrocc-search-rc" title="{{translations.search}}">{{translations.search}}</button>
+    <p class="m-infocatastrocc-note">{{translations.cadastral_note}}</p>
+    <div class="m-infocatastrocc-buttons">
+      <button type="button" class="m-infocatastrocc-consult g-cartografia-info-consulta" id="m-infocatastrocc-consult-rc" title="{{translations.consult_reference}}">
+        <span>{{translations.consult_reference}}</span>
+      </button>
+      <button type="button" class="secondary" id="m-infocatastrocc-clear-rc" title="{{translations.remove}}">{{translations.remove}}</button>
+    </div>
+  </div>
+</div>

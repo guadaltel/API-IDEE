@@ -1,0 +1,89 @@
+{
+  "url": {
+    "name": "locatorcc",
+    "separator": "*"
+  },
+  "constructor": "IDEE.plugin.LocatorCC",
+  "parameters": [{
+    "type": "object",
+    "properties": [
+      {
+        "type": "simple",
+        "name": "position",
+        "position": 0,
+        "possibleValues": ["left", "right"]
+      },
+      {
+        "type": "boolean",
+        "name": "collapsed",
+        "position": 1
+      },
+      {
+        "type": "number",
+        "name": "order",
+        "position": 2
+      },
+      {
+        "type": "simple",
+        "name": "tooltip",
+        "position": 3
+      },
+      {
+        "type": "number",
+        "name": "zoom",
+        "position": 4
+      },
+      {
+        "type": "simple",
+        "name": "pointStyle",
+        "position": 5
+      },
+      {
+        "type": "boolean",
+        "name": "byParcelCadastre",
+        "position": 6
+      },
+      {
+        "type": "boolean",
+        "name": "byCoordinates",
+        "position": 7
+      },
+      {
+        "type": "boolean",
+        "name": "byPlaceAddressPostal",
+        "position": 8
+      },
+      {
+        "type": "boolean",
+        "name": "useProxy",
+        "position": 9
+      },
+      {
+        "type": "boolean",
+        "name": "collapsible",
+        "position": 10
+      }
+    ]
+  }],
+  "files": {
+    "ol": {
+      "scripts": ["locatorcc.ol.min.js"],
+      "styles": ["locatorcc.ol.min.css"]
+    },
+    "cesium": {
+      "scripts": ["locatorcc.cesium.min.js"],
+      "styles": ["locatorcc.cesium.min.css"]
+    }
+  },
+  "metadata": {
+    "name": "locatorcc",
+    "description": "Plugin de localización basado en el REST Geocoder de CartoCiudad v2: búsqueda con filtros por tipo y ámbito territorial, parcela, referencia catastral y coordenadas.",
+    "version": "1.0.0",
+    "date": "2026-12-10",
+    "author": "IDEE",
+    "org": "IDEE",
+    "homepage": "https://www.idee.es",
+    "funding": "Desarrollo financiado por los nodos participantes en el Grupo Técnico de Trabajo Desarrollos IDEE",
+    "tags": "plugin"
+  }
+}

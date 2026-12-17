@@ -1,0 +1,13 @@
+<div id="plugin-panel-content-locatorcc" class="m-plugin-panel-content" aria-label="Plugin LocatorCC" role="menuitem">
+    <ul id="m-locatorcc-previews" class="m-api-idee-tabs-container">
+        {{#if byPlaceAddressPostal}}
+            <li tabindex="0" id="m-locatorcc-ignsearch" title="{{translations.ignsearch}}" class="m-api-idee-tab g-cartografia-zoom"></li>
+        {{/if}}
+        {{#if byParcelCadastre}}
+            <li tabindex="0" id="m-locatorcc-infocatastro" title="{{translations.infocatastro}}" class="m-api-idee-tab g-cartografia-busca-casa"></li>
+        {{/if}}
+        {{#if byCoordinates}}
+            <li tabindex="0" id="m-locatorcc-xylocator" title="{{translations.xylocator}}" class="m-api-idee-tab g-cartografia-busca-coordenada"></li>
+        {{/if}}
+    </ul>
+</div>

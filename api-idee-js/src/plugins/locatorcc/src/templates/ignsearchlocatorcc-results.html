@@ -1,0 +1,16 @@
+{{#if noresults}}
+<p class="m-ignsearchlocatorcc-noresults">{{translations.no_results}}</p>
+{{else}}
+<ul id="m-ignsearchlocatorcc-results-list" class="m-ignsearchlocatorcc-results-list">
+    {{#each places}}
+    <li tabindex="0" data-index="{{@index}}" data-category="{{this.category}}">
+        <span class="m-ignsearchlocatorcc-result-icon {{this.icon}}" aria-hidden="true"></span>
+        <span class="m-ignsearchlocatorcc-result-text">
+            {{#if this.typeLabel}}<span class="m-ignsearchlocatorcc-result-type">({{this.typeLabel}})</span>{{/if}}
+            {{#if this.subtype}}<span class="m-ignsearchlocatorcc-result-subtype">---{{this.subtype}}---</span>{{/if}}
+            <span class="m-ignsearchlocatorcc-result-name">{{this.name}}</span>
+        </span>
+    </li>
+    {{/each}}
+</ul>
+{{/if}}
