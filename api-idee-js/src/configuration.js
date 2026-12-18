@@ -130,6 +130,16 @@
   IDEE.config('PROXY_POST_URL', `${(location.protocol !== 'file' && location.protocol !== 'file:') ? location.protocol : 'https:'}\${api-idee.proxy_post.url}`);
 
   /**
+   * Email del administrador al que el usuario puede solicitar un dominio
+   * rechazado por el proxy. Vacio: no se ofrece la solicitud.
+   * @const
+   * @type {string}
+   * @public
+   * @api stable
+   */
+  IDEE.config('DOMAIN_REQUEST_EMAIL', '${api-idee.proxy.domain_request_email}');
+
+  /**
    * The static resources URL
    * @const
    * @type {string}

@@ -24,6 +24,7 @@ import {
 } from './Utils';
 import { useproxy } from '../api-idee';
 import Response from './Response';
+import { notifyDomainNotAllowed } from './DomainRequest';
 
 /**
  * Métodos HTTP POST y GET
@@ -136,6 +137,9 @@ const jsonp = (urlVar, data, options) => {
 
       const response = new Response();
       response.parseProxy(proxyResponse);
+      if (proxyResponse.error) {
+        notifyDomainNotAllowed(proxyResponse.message);
+      }
 
       userCallback(response);
     });
@@ -237,6 +241,7 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
         if (proxyXhr.readyState === 4) {
           const proxyResponse = new Response();
           proxyResponse.parseXmlHttp(proxyXhr);
+          notifyDomainNotAllowed(proxyResponse.text);
           success(proxyResponse);
         }
       };
@@ -255,6 +260,10 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
       if (xhr.readyState === 4) {
         const response = new Response();
         response.parseXmlHttp(xhr);
+
+        if (shouldUseProxy) {
+          notifyDomainNotAllowed(response.text);
+        }
 
         // Si es modo condicional y hay error CORS, reintentar con proxy
         if (useProxy === 'conditional' && !shouldUseProxy && isCorsError(xhr)) {

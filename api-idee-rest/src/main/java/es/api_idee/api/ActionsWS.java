@@ -67,6 +67,8 @@ public class ActionsWS {
 		actions.put("/plugins");
 		actions.put("/plugins/external");
 		actions.put("/plugins/external/reload");
+		actions.put("/proxy/whitelist");
+		actions.put("/proxy/reload");
 		actions.put("/resourcesPlugins");
 		actions.put("/versions");
 		actions.put("/resources/svg");

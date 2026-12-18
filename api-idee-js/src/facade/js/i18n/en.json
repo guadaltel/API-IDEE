@@ -236,6 +236,18 @@
       "measure": "Measuring distances"
     }
   },
+  "domain_request": {
+    "message": "The service «{domain}» is not allowed in the proxy.",
+    "send": "Request by email",
+    "subject": "Domain request for the proxy",
+    "body_domain": "Requested domain",
+    "body_page": "Page the request comes from",
+    "title": "Request domain",
+    "dialog_message": "Request to include the domain «{domain}» in the proxy. You can add a comment.",
+    "comment": "Comment (optional)",
+    "sent": "Request sent",
+    "send_error": "The request could not be sent"
+  },
   "dialog": {
     "info": "INFORMATION",
     "error": "ERROR",
