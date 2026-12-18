@@ -1,18 +1,23 @@
 import LocatorCC from 'facade/locatorcc';
 
+window.IDEE.plugin.LocatorCC = LocatorCC;
+
 IDEE.language.setLang('es');
 // IDEE.language.setLang('en');
 
-const map = IDEE.map({
+const is3D = IDEE.impl.Map.prototype.getImplementation() === 'cesium';
+
+let map = IDEE.map({
   container: 'mapjs',
   zoom: 5,
-  maxZoom: 20,
-  minZoom: 4,
-  center: [-467062.8225, 4783459.6216],
+  ...(is3D
+    ? { maxZoom: 20, minZoom: 4, center: [-4.1957, 39.43] }
+    : { maxZoom: 20, minZoom: 4, center: [-467062.8225, 4783459.6216] }),
+  controls: ['implementationswitcher'],
 });
 window.map = map;
 
-const plugin = new LocatorCC({
+let plugin = new LocatorCC({
   position: 'right',
   // position: 'left',
   collapsed: false,
@@ -50,3 +55,10 @@ const plugin = new LocatorCC({
 });
 map.addPlugin(plugin);
 window.plugin = plugin;
+
+window.addEventListener('idee:implementationchange', ({ detail }) => {
+  map = detail.map;
+  window.map = map;
+  plugin = map.getPlugins().find((p) => p.name === 'locatorcc') || null;
+  window.plugin = plugin;
+});

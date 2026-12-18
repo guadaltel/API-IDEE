@@ -18,6 +18,19 @@ export default class InfoCatastroCCControl extends IDEE.impl.Control {
   }
 
   /**
+   * Sistema de referencia en el que se piden las coordenadas al Catastro: el del
+   * mapa.
+   *
+   * @public
+   * @function
+   * @returns {String} Código del sistema de referencia.
+   * @api
+   */
+  getCatastroSRS() {
+    return this.facadeMap_.getProjection().code;
+  }
+
+  /**
    * Transforma unas coordenadas de una proyección a otra.
    *
    * @public
@@ -31,5 +44,18 @@ export default class InfoCatastroCCControl extends IDEE.impl.Control {
   reprojectReverse(coordinates, source, destiny) {
     const transformFunc = ol.proj.getTransform(source, destiny);
     return transformFunc(coordinates);
+  }
+
+  /**
+   * Desplaza un popup para que quede sobre el marcador del resultado.
+   *
+   * @public
+   * @function
+   * @param {IDEE.Popup} popup Popup.
+   * @param {Array<Number>} offset Desplazamiento [x, y] en píxeles.
+   * @api
+   */
+  setPopupOffset(popup, offset) {
+    popup.getImpl().setOffset(offset);
   }
 }

@@ -227,7 +227,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     /**
      * Capa con el resultado seleccionado.
      * @private
-     * @type {IDEE.layer.GeoJSON|null}
+     * @type {IDEE.layer.Vector|null}
      */
     this.resultLayer_ = null;
 
@@ -762,11 +762,11 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
         if (findId === this.findId_) {
           const geom = this.getGeom_(entity);
           if (geom) {
-            this.drawResult_({ ...entity, geom });
-          } else {
-            IDEE.dialog.error(getValue('errors.find'));
+            return this.drawResult_({ ...entity, geom }, findId);
           }
+          IDEE.dialog.error(getValue('errors.find'));
         }
+        return null;
       })
       .catch(() => {
         if (findId === this.findId_) {
@@ -791,34 +791,46 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
   }
 
   /**
-   * Sustituye la capa del resultado por una con la geometría del lugar y centra
-   * el mapa en ella.
+   * Lee la geometría del lugar y, si no se ha lanzado otra petición mientras
+   * tanto, la dibuja.
    * @private
    * @param {Object} entity Respuesta de find.
+   * @param {Number} findId Número de la petición find.
+   * @returns {Promise} Se resuelve al dibujar el resultado.
    */
-  drawResult_(entity) {
+  drawResult_(entity, findId) {
+    const { geom, ...properties } = entity;
+    return this.getImpl().readFromWKT(geom, properties).then((feature) => {
+      if (findId === this.findId_) {
+        this.addResult_(entity, feature);
+      }
+    });
+  }
+
+  /**
+   * Sustituye la capa del resultado por una con el lugar y centra el mapa en él.
+   * @private
+   * @param {Object} entity Respuesta de find.
+   * @param {IDEE.Feature} feature Objeto geográfico del lugar.
+   */
+  addResult_(entity, feature) {
     if (this.resultLayer_) {
       this.map.removeLayers(this.resultLayer_);
     }
-    const { geom, ...properties } = entity;
-    const feature = this.getImpl().readFromWKT(geom, properties);
     const type = feature.getGeometry().type;
-    const layer = new IDEE.layer.GeoJSON({
-      name: RESULT_LAYER_NAME,
-      source: { type: 'FeatureCollection', features: [] },
-    }, { displayInLayerSwitcher: false });
-    layer.displayInLayerSwitcher = false;
-    layer.on(IDEE.evt.LOAD, () => {
-      layer.addFeatures(feature);
-      this.zoomToResult_(layer);
-    });
-    this.map.addLayers(layer);
+    const layer = new IDEE.layer.Vector(
+      { name: RESULT_LAYER_NAME },
+      { displayInLayerSwitcher: false },
+    );
+    layer.addFeatures([feature]);
     const style = this.createResultStyle_(type);
     if (style) {
       layer.setStyle(style);
     }
     layer.setZIndex(RESULT_Z_INDEX);
+    this.map.addLayers(layer);
     this.resultLayer_ = layer;
+    this.zoomToResult_(this.getImpl().getFeatureExtent(feature));
 
     if (POPUP_TYPES.includes(entity.type)) {
       setTimeout(() => {
@@ -860,10 +872,9 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
    * resultado no cabe en la vista, se ajusta a su extensión. Después avisa con el evento
    * ignsearchlocatorcc:entityFound.
    * @private
-   * @param {IDEE.layer.GeoJSON} layer Capa del resultado.
+   * @param {Array<Number>} extent Extensión del resultado.
    */
-  zoomToResult_(layer) {
-    const extent = layer.getFeaturesExtent();
+  zoomToResult_(extent) {
     this.map.setBbox(extent);
     this.map.setZoom(this.zoom);
     if (!this.getImpl().containsExtentView(extent)) {
@@ -922,7 +933,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     this.map.addPopup(popup, coordinates);
     const offset = POPUP_OFFSETS[this.pointStyle];
     if (hasOffset && offset) {
-      popup.getImpl().setOffset(offset);
+      this.getImpl().setPopupOffset(popup, offset);
     }
     this.popup_ = popup;
   }

@@ -24,7 +24,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.impl.Control {
    * @function
    * @param {String} wkt Geometría en WKT.
    * @param {Object} properties Propiedades del objeto geográfico.
-   * @returns {IDEE.Feature} Objeto geográfico en la proyección del mapa.
+   * @returns {Promise<IDEE.Feature>} Objeto geográfico en la proyección del mapa.
    * @api
    */
   readFromWKT(wkt, properties) {
@@ -36,7 +36,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.impl.Control {
     feature.setId(`f${new Date().getTime()}`);
     feature.setProperties(properties);
     this.wrapComplexFeature_(feature);
-    return IDEE.impl.Feature.feature2Facade(feature);
+    return Promise.resolve(IDEE.impl.Feature.feature2Facade(feature));
   }
 
   /**
@@ -57,6 +57,19 @@ export default class IGNSearchLocatorCCControl extends IDEE.impl.Control {
       const geometryCollection = new ol.geom.GeometryCollection([centroid, geometry]);
       feature.setGeometry(geometryCollection);
     }
+  }
+
+  /**
+   * Extensión de un objeto geográfico, en la proyección del mapa.
+   *
+   * @public
+   * @function
+   * @param {IDEE.Feature} feature Objeto geográfico.
+   * @returns {Array<Number>} Extensión [minX, minY, maxX, maxY].
+   * @api
+   */
+  getFeatureExtent(feature) {
+    return IDEE.impl.utils.getFeaturesExtent([feature], this.facadeMap_.getProjection().code);
   }
 
   /**
@@ -88,5 +101,18 @@ export default class IGNSearchLocatorCCControl extends IDEE.impl.Control {
   reprojectReverse(coordinates, source, destiny) {
     const transformFunc = ol.proj.getTransform(source, destiny);
     return transformFunc(coordinates);
+  }
+
+  /**
+   * Desplaza un popup para que quede sobre el marcador del resultado.
+   *
+   * @public
+   * @function
+   * @param {IDEE.Popup} popup Popup.
+   * @param {Array<Number>} offset Desplazamiento [x, y] en píxeles.
+   * @api
+   */
+  setPopupOffset(popup, offset) {
+    popup.getImpl().setOffset(offset);
   }
 }

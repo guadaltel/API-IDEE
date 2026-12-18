@@ -137,15 +137,23 @@
         <script type="text/javascript">
           const urlParams = new URLSearchParams(window.location.search);
           IDEE.language.setLang(urlParams.get('language') || 'es');
-          const map = IDEE.map({
+          let map = IDEE.map({
             container: 'mapjs',
-            // controls: ['implementationswitcher'],
+            controls: ['implementationswitcher'],
             zoom: 5,
             maxZoom: 20,
             minZoom: 4,
             center: [-467062.8225, 4783459.6216],
           });
+          window.map = map;
           let mp = null;
+
+          window.addEventListener('idee:implementationchange', ({ detail }) => {
+            map = detail.map;
+            window.map = map;
+            mp = map.getPlugins().find((plugin) => plugin.name === 'locatorcc') || null;
+            window.mp = mp;
+          });
 
           const selectPosicion = document.getElementById('selectPosicion');
           const inputOrder = document.getElementById('inputOrder');

@@ -490,7 +490,7 @@ export default class InfoCatastroCCControl extends IDEE.Control {
     return IDEE.remote.get(this.CPMRC_url, {
       Provincia: '',
       Municipio: '',
-      SRS: this.map.getProjection().code,
+      SRS: this.getImpl().getCatastroSRS(),
       RC: refcatastral,
     }).then((response) => {
       if (request === this.requestId_ && this.acceptOVCSW(response)) {
@@ -584,7 +584,7 @@ export default class InfoCatastroCCControl extends IDEE.Control {
     IDEE.remote.get(this.CPMRC_url, {
       Provincia: '',
       Municipio: '',
-      SRS: this.map.getProjection().code,
+      SRS: this.getImpl().getCatastroSRS(),
       RC: refcatastral,
     }).then((response) => {
       if (request === this.requestId_ && this.acceptOVCSW(response)) {
@@ -609,7 +609,7 @@ export default class InfoCatastroCCControl extends IDEE.Control {
   drawGeocoderResultRC(result) {
     const coords = [result.x, result.y];
     this.locator_(coords);
-    const lonLat = this.getImpl().reprojectReverse(coords, this.map.getProjection().code, 'EPSG:4326');
+    const lonLat = this.getImpl().reprojectReverse(coords, this.getImpl().getCatastroSRS(), 'EPSG:4326');
     this.showPopUp(result.description, coords, lonLat, getValue('exact_address'));
     // Al añadir el popup la API puede mover el mapa: se vuelve a centrar.
     this.map.setCenter(`${coords[0]},${coords[1]}*false`);
@@ -640,7 +640,7 @@ export default class InfoCatastroCCControl extends IDEE.Control {
     this.map.addPopup(popup, mapCoords);
     const offset = POPUP_OFFSETS[this.pointStyle];
     if (offset) {
-      popup.getImpl().setOffset(offset);
+      this.getImpl().setPopupOffset(popup, offset);
     }
     this.popup = popup;
   }
@@ -710,7 +710,7 @@ export default class InfoCatastroCCControl extends IDEE.Control {
     this.setConsult_(false);
     const request = this.requestId_;
     IDEE.remote.get(this.cadastreWMS, {
-      SRS: this.map.getProjection().code,
+      SRS: this.getImpl().getCatastroSRS(),
       Coordenada_X: coordinates[0],
       Coordenada_Y: coordinates[1],
     }).then((response) => {
