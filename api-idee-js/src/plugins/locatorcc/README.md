@@ -191,6 +191,19 @@ Estos son los tipos disponibles:
   </tr>
 </table>
 
+# Implementación Cesium (3D)
+
+- Las herramientas y los parámetros son los mismos que en 2D.
+- La dirección y la referencia catastral de un punto solo se consultan al pulsar sobre el globo. Al pulsar sobre el cielo no se hace ninguna consulta.
+- Las consultas a Catastro se hacen en EPSG:4326, debido a que Catastro no admite el sistema de referencia del mapa 3D (EPSG:4979).
+- Los resultados se dibujan sobre el terreno.
+- **zoom** se aplica con la tabla de niveles de zoom del mapa 3D. La escala es aproximada y no coincide exactamente con la del mismo zoom en OpenLayers.
+- En los eventos, **center** y **extent** se expresan en longitud y latitud:
+  - EPSG:4326 en **infocatastrocc:locationCentered**.
+  - EPSG:4979 en **xylocatorcc:locationCentered** e **ignsearchlocatorcc:entityFound**. 
+  
+  En OpenLayers se expresan en la proyección del mapa.
+
 # API-REST
 
 ```javascript
