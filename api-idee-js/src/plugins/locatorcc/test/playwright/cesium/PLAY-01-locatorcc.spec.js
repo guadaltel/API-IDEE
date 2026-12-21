@@ -226,7 +226,7 @@ const toLonLat = async (page, coordinate) => coordinate.slice(0, 2);
 /**
  * Pulsa en el centro del mapa.
  * @param {import('@playwright/test').Page} page Página.
- * @returns {Object} Punto pulsado,tal como lo recibe el plugin en el evento click del
+ * @returns {Object} Punto pulsado, tal como lo recibe el plugin en el evento click del
  * mapa: coordinate en la proyección del mapa y lonLat en EPSG:4326.
  */
 const clickMap = async (page) => {
