@@ -108,6 +108,11 @@ import esLocator from '../../../plugins/locator/src/facade/js/i18n/es';
 import enLocator from '../../../plugins/locator/src/facade/js/i18n/en';
 import caLocator from '../../../plugins/locator/src/facade/js/i18n/ca';
 
+// LocatorCC
+import esLocatorCC from '../../../plugins/locatorcc/src/facade/js/i18n/es';
+import enLocatorCC from '../../../plugins/locatorcc/src/facade/js/i18n/en';
+import caLocatorCC from '../../../plugins/locatorcc/src/facade/js/i18n/ca';
+
 // Locatorscn
 import esLocatorscn from '../../../plugins/locatorscn/src/facade/js/i18n/es';
 import enLocatorscn from '../../../plugins/locatorscn/src/facade/js/i18n/en';
@@ -243,6 +248,11 @@ const pluginsLanguage = {
     esLocator,
     enLocator,
     caLocator,
+  },
+  locatorcc: {
+    esLocatorCC,
+    enLocatorCC,
+    caLocatorCC,
   },
   locatorscn: {
     esLocatorscn,

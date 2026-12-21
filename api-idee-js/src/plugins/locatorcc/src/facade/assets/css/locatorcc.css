@@ -64,7 +64,11 @@
     display: flex;
     justify-content: space-between;
     gap: 0.25rem;
-    margin-bottom: calc(16px - .2rem);
+    padding-bottom: calc(16px - .2rem);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ide-color-white);
 }
 
 #m-ignsearchlocatorcc-search-bar>.m-input-search {
@@ -78,19 +82,18 @@
     border-color: var(--idee-color-neutral-50);
 }
 
+/* Sin scroll propio: se deplaza todo el apartafo, con el buscador fijoarriva */
 .m-ignsearchlocatorcc-search-frame>.m-ignsearchlocatorcc-results {
     width: 100%;
     flex-grow: 1;
-    min-height: 10rem;
+    flex-shrink: 0;
     display: flex;
     align-items: start;
-    overflow: auto;
     background: transparent;
     border-radius: var(--idee-shape-border-radius);
 }
 
 .m-ignsearchlocatorcc-results>.m-ignsearchlocatorcc-results-list {
-    overflow-y: auto;
     flex-grow: 1;
     display: flex;
     flex-direction: column;
@@ -163,33 +166,6 @@
     padding: 8px 0;
 }
 
-/* Título como el "Listado de algunas capas disponibles" del layerswitcher */
-.m-ignsearchlocatorcc-filters-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: .5rem;
-    min-height: 32px;
-}
-
-.m-ignsearchlocatorcc-filters-title {
-    color: var(--idee-color-neutral-80);
-    font-size: var(--idee-font-size-body-l);
-    font-weight: var(--idee-font-weight-bold);
-}
-
-/* Botón secundario como el "Limpiar" de bidirectionallink */
-#m-ignsearchlocatorcc-clear-filters {
-    padding: 0 .75rem;
-    margin-left: auto;
-    white-space: nowrap;
-}
-
-#m-ignsearchlocatorcc-clear-filters[hidden] {
-    display: none;
-}
-
 .m-ignsearchlocatorcc-filter-caret {
     display: flex;
     flex-direction: row-reverse;
@@ -203,6 +179,40 @@
     background: var(--idee-color-neutral-20);
     color: var(--idee-color-black);
     border: 2px solid var(--idee-color-neutral-20);
+}
+
+.m-ignsearchlocatorcc-filters-header {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+/* El título ocupa el hueco libre y deja los botones a la derecha */
+#plugin-panel-locatorcc .m-ignsearchlocatorcc-filters-title {
+    flex-grow: 1;
+    color: var(--idee-color-neutral-80);
+    font-size: var(--idee-font-size-body-l);
+    font-weight: var(--idee-font-weight-bold);
+}
+
+.m-ignsearchlocatorcc-filters hr {
+    margin: .4rem 0;
+    width: 100%;
+    border: none;
+    border-top: 1px solid var(--idee-color-neutral-40);
+}
+
+/* Botones con icono como los del buscador */
+#m-ignsearchlocatorcc-clear-filters,
+#m-ignsearchlocatorcc-toggle-filters {
+    flex-shrink: 0;
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+}
+
+#m-ignsearchlocatorcc-clear-filters[hidden] {
+    display: none;
 }
 
 /* Con el panel al ancho mínimo, el nombre se corta con puntos suspensivos (texto

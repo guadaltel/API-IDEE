@@ -20,6 +20,8 @@
   "exact_address": "Dirección exacta",
   "filter": "Filtrar",
   "clear_filters": "Limpiar filtros",
+  "hide_filters": "Ocultar filtros",
+  "show_filters": "Mostrar filtros",
   "no_results": "No se han encontrado resultados",
   "srs": "Sistema de coordenadas",
   "longitude": "Longitud",
@@ -66,10 +68,23 @@
     "no_cadastral_reference": "Debe introducir una referencia catastral."
   },
   "textHelp": {
-    "help1": "Herramientas de localización sobre el mapa.",
-    "help2": "Búsqueda de direcciones, topónimos y otras entidades del geocodificador de CartoCiudad, con filtros por tipo de información y ámbito territorial.",
-    "help3": "Localización por parcela y por referencia catastral.",
-    "help4": "Localización por coordenadas en distintos sistemas de referencia.",
-    "help5": "Código fuente"
+    "squemaTitle": "locatorcc",
+    "title": "LOCATORCC",
+    "paragraph1": "Este plugin añade un panel lateral con herramientas para localizar sobre el mapa direcciones y lugares, parcelas catastrales y coordenadas.",
+    "paragraph2": "Cada herramienta está en una pestaña del panel. Según la configuración del visor, puede que no estén todas.",
+    "screenshot1Alt": "Lista de resultados de la búsqueda",
+    "screenshot1Description": "Búsqueda de direcciones y lugares: escriba al menos tres letras y se mostrarán los resultados, cada uno con su tipo.",
+    "screenshot2Alt": "Filtros por tipo de información y ámbito territorial",
+    "screenshot2Description": "En «Filtrar» puede limitar la búsqueda por tipo de información y por ámbito territorial. «Limpiar filtros» los quita todos, y el botón del ojo oculta el apartado sin perderlos.",
+    "screenshot3Alt": "Dirección localizada en el mapa",
+    "screenshot3Description": "Al elegir un resultado, el mapa se centra en él y se muestran su nombre y sus coordenadas.",
+    "screenshot4Alt": "Dirección de un punto del mapa",
+    "screenshot4Description": "El botón situado junto al buscador obtiene la dirección del punto que se pulse en el mapa. Se desactiva con la tecla Esc.",
+    "screenshot5Alt": "Parcela localizada por polígono y parcela",
+    "screenshot5Description": "Parcela: elija la provincia y el municipio, escriba el polígono y la parcela y pulse «Buscar».",
+    "screenshot6Alt": "Referencia catastral localizada en el mapa",
+    "screenshot6Description": "Referencia catastral: escríbala y pulse «Buscar». «Consultar referencia» obtiene la del punto que se pulse en el mapa.",
+    "screenshot7Alt": "Coordenadas localizadas en el mapa",
+    "screenshot7Description": "Coordenadas: elija el sistema de coordenadas, escriba los valores y pulse «Localizar»."
   }
 }

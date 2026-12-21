@@ -20,6 +20,8 @@
   "exact_address": "Direcció exacta",
   "filter": "Filtrar",
   "clear_filters": "Neteja els filtres",
+  "hide_filters": "Amaga els filtres",
+  "show_filters": "Mostra els filtres",
   "no_results": "No s'han trobat resultats",
   "srs": "Sistema de coordenades",
   "longitude": "Longitud",
@@ -66,10 +68,23 @@
     "no_cadastral_reference": "Cal introduir una referència cadastral."
   },
   "textHelp": {
-    "help1": "Eines de localització sobre el mapa.",
-    "help2": "Cerca d'adreces, topònims i altres entitats del geocodificador de CartoCiudad, amb filtres per tipus d'informació i àmbit territorial.",
-    "help3": "Localització per parcel·la i per referència cadastral.",
-    "help4": "Localització per coordenades en diferents sistemes de referència.",
-    "help5": "Codi font"
+    "squemaTitle": "locatorcc",
+    "title": "LOCATORCC",
+    "paragraph1": "Aquest plugin afegeix un panell lateral amb eines per localitzar sobre el mapa adreces i llocs, parcel·les cadastrals i coordenades.",
+    "paragraph2": "Cada eina és en una pestanya del panell. Segons la configuració del visor, pot ser que no hi siguin totes.",
+    "screenshot1Alt": "Llista de resultats de la cerca",
+    "screenshot1Description": "Cerca d'adreces i llocs: escriviu almenys tres lletres i es mostraran els resultats, cadascun amb el seu tipus.",
+    "screenshot2Alt": "Filtres per tipus d'informació i àmbit territorial",
+    "screenshot2Description": "A l'apartat de filtres podeu limitar la cerca per tipus d'informació i per àmbit territorial. El botó de netejar els treu tots, i el botó de l'ull amaga l'apartat sense perdre'ls.",
+    "screenshot3Alt": "Adreça localitzada al mapa",
+    "screenshot3Description": "En triar un resultat, el mapa se centra en ell i es mostren el seu nom i les seves coordenades.",
+    "screenshot4Alt": "Adreça d'un punt del mapa",
+    "screenshot4Description": "El botó situat al costat del cercador obté l'adreça del punt que es premi al mapa. Es desactiva amb la tecla Esc.",
+    "screenshot5Alt": "Parcel·la localitzada per polígon i parcel·la",
+    "screenshot5Description": "Parcel·la: trieu la província i el municipi, escriviu el polígon i la parcel·la i premeu el botó de cercar.",
+    "screenshot6Alt": "Referència cadastral localitzada al mapa",
+    "screenshot6Description": "Referència cadastral: escriviu-la i premeu el botó de cercar. El botó de consulta obté la del punt que es premi al mapa.",
+    "screenshot7Alt": "Coordenades localitzades al mapa",
+    "screenshot7Description": "Coordenades: trieu el sistema de coordenades, escriviu els valors i premeu el botó de localitzar."
   }
 }

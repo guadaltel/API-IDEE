@@ -323,23 +323,29 @@ export default class LocatorCC extends IDEE.Plugin {
    * @api
    */
   getHelp() {
+    const { version } = this.getMetadata();
+    const screenshots = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
+      // eslint-disable-next-line global-require, import/no-dynamic-require
+      image: require(`assets/images/${version}/locatorCC-0${number}.png`),
+      alt: getValue(`textHelp.screenshot${number}Alt`),
+      description: getValue(`textHelp.screenshot${number}Description`),
+    }));
+
     return {
-      title: this.name,
-      content: new Promise((success) => {
+      title: getValue('textHelp.squemaTitle'),
+      content: new Promise((resolve) => {
         const html = IDEE.template.compileSync(myhelp, {
           vars: {
-            urlImages: `${IDEE.config.API_IDEE_URL}plugins/locatorcc/images/`,
+            title: getValue('textHelp.title'),
             urlIcon: this.svgPath,
+            screenshots,
             translations: {
-              help1: getValue('textHelp.help1'),
-              help2: getValue('textHelp.help2'),
-              help3: getValue('textHelp.help3'),
-              help4: getValue('textHelp.help4'),
-              help5: getValue('textHelp.help5'),
+              paragraph1: getValue('textHelp.paragraph1'),
+              paragraph2: getValue('textHelp.paragraph2'),
             },
           },
         });
-        success(html);
+        resolve(html);
       }),
     };
   }

@@ -16,9 +16,14 @@ const ID_IGNSEARCH_RESULTS = '#m-ignsearchlocatorcc-results';
 const ID_TYPES = '#m-ignsearchlocatorcc-types';
 const ID_POSTAL_CODE = '#m-ignsearchlocatorcc-postalCode';
 const ID_CLEAR_FILTERS = '#m-ignsearchlocatorcc-clear-filters';
+const ID_TOGGLE_FILTERS = '#m-ignsearchlocatorcc-toggle-filters';
+const ID_FILTERS_BODY = '#m-ignsearchlocatorcc-filters-body';
 const ID_LOCATE_BUTTON = '#m-ignsearchlocatorcc-locate-button';
+const CLASS_FILTERS_TITLE = '.m-ignsearchlocatorcc-filters-title';
 const CLASS_FILTER_CARET = '.m-ignsearchlocatorcc-filter-caret';
 const CLASS_FILTER_COUNT = '.m-ignsearchlocatorcc-filter-count';
+const CLASS_EYE_OPEN = 'g-cartografia-btn-layerswitcher-ver';
+const CLASS_EYE_CLOSED = 'g-cartografia-btn-layerswitcher-ocultar';
 const CLASS_CARET_OPEN = 'g-cartografia-btn-layerswitcher-caret-close';
 
 const RECENTS_KEY = 'locatorcc_recents';
@@ -40,8 +45,15 @@ const POSTAL_CODE = /^\d{5}$/;
 // Capa del resultado seleccionado
 const RESULT_LAYER_NAME = 'searchresult';
 const RESULT_Z_INDEX = 9999999999999;
+// Tipos cuyo popup muestra un dato del lugar y, entre paréntesis, su tipo.
+const POPUP_LABELS = {
+  municipality: { field: 'municipality', label: 'municipality' },
+  locality: { field: 'locality', label: 'locality' },
+  refcatastral: { field: 'name', label: 'cadastral_reference' },
+  postalCode: { field: 'name', label: 'postal_code' },
+};
 // Tipos con popup
-const POPUP_TYPES = ['street', 'address'];
+const POPUP_TYPES = ['street', 'address', ...Object.keys(POPUP_LABELS)];
 const POPUP_DELAY = 300;
 
 // Niveles de ámbito territorial, de mayor a menor.
@@ -332,6 +344,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
             postal_code: getValue('postal_code'),
             filter: getValue('filter'),
             clear_filters: getValue('clear_filters'),
+            hide_filters: getValue('hide_filters'),
           },
         },
       });
@@ -472,6 +485,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     panel.querySelectorAll(CLASS_FILTER_CARET).forEach((caret) => {
       caret.addEventListener('click', () => this.toggleFilter_(caret));
     });
+    panel.querySelector(ID_TOGGLE_FILTERS).addEventListener('click', (evt) => this.toggleFilters_(evt.currentTarget));
 
     this.typesList_ = panel.querySelector(ID_TYPES);
     this.loadTypes_();
@@ -506,13 +520,30 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
   }
 
   /**
+   * Muestra u oculta el apartado de filtros. Los filtros elegidos se mantienen.
+   * @private
+   * @param {HTMLElement} button Botón de ocultar o mostrar.
+   */
+  toggleFilters_(button) {
+    const open = this.html_.querySelector(ID_FILTERS_BODY).classList.toggle('active');
+    button.classList.toggle(CLASS_EYE_OPEN, open);
+    button.classList.toggle(CLASS_EYE_CLOSED, !open);
+    button.setAttribute('title', getValue(open ? 'hide_filters' : 'show_filters'));
+    button.setAttribute('aria-expanded', String(open));
+  }
+
+  /**
    * Muestra una casilla por cada tipo de información del servicio.
    * @private
    */
   loadTypes_() {
+    const list = this.typesList_;
     this.geocoder_.getTypes()
       .then((types) => {
-        // Solo se mantienen los tipos que ofrece el servicio
+        // Si el panel se ha quitado mientras llegaba la respuesta, se descarta
+        if (!this.html_.contains(list)) {
+          return;
+        }
         const serviceTypes = types.map(({ type }) => type);
         this.process_ = this.process_.filter((process) => serviceTypes.includes(process));
         this.updateCounts_();
@@ -670,20 +701,23 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
   }
 
   /**
-   * Muestra en cada desplegable cuántos filtros tiene activos, y el botón de limpiar
-   * filtros solo si hay alguno.
+   * Muestra en el apartado de filtros y en cada desplegable cuántos filtros hay activos, y
+   * el botón de limpiar filtros solo si hay alguno.
    * @private
    */
   updateCounts_() {
+    const types = this.process_.length;
+    const territory = Object.keys(this.filters_).length;
     const counts = {
-      'm-ignsearchlocatorcc-types': this.process_.length,
-      'm-ignsearchlocatorcc-territory': Object.keys(this.filters_).length,
+      [CLASS_FILTERS_TITLE]: types + territory,
+      '[aria-controls="m-ignsearchlocatorcc-types"]': types,
+      '[aria-controls="m-ignsearchlocatorcc-territory"]': territory,
     };
-    Object.entries(counts).forEach(([groupId, count]) => {
-      const counter = this.html_.querySelector(`[aria-controls="${groupId}"] ${CLASS_FILTER_COUNT}`);
+    Object.entries(counts).forEach(([selector, count]) => {
+      const counter = this.html_.querySelector(`${selector} ${CLASS_FILTER_COUNT}`);
       counter.textContent = count > 0 ? ` (${count})` : '';
     });
-    this.clearFiltersButton_.hidden = Object.values(counts).every((count) => count === 0);
+    this.clearFiltersButton_.hidden = types + territory === 0;
   }
 
   /**
@@ -698,10 +732,12 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
         noresults: places.length === 0,
         places: places.map((place) => {
           const type = types.get(place.type) || {};
+          // Nombre de los tipos con popup que no estén en get-type
+          const popupLabel = POPUP_LABELS[place.type];
           return {
             name: place.name,
             subtype: place.subtype,
-            typeLabel: type.name,
+            typeLabel: type.name || (popupLabel && getValue(popupLabel.label)),
             category: type.index,
             icon: CATEGORY_ICONS[type.index] || DEFAULT_ICON,
           };
@@ -830,7 +866,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     layer.setZIndex(RESULT_Z_INDEX);
     this.map.addLayers(layer);
     this.resultLayer_ = layer;
-    this.zoomToResult_(this.getImpl().getFeatureExtent(feature));
+    this.zoomToResult_(this.getImpl().getFeatureExtent(feature), type);
 
     if (POPUP_TYPES.includes(entity.type)) {
       setTimeout(() => {
@@ -869,28 +905,38 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
 
   /**
    * Centra el mapa en el resultado: aplica el zoom configurado y, si el
-   * resultado no cabe en la vista, se ajusta a su extensión. Después avisa con el evento
+   * resultado no cabe en la vista, se ajusta a su extensión. A los puntos no se les ajusta,
+   * porque su extensión es un margen añadido. Después avisa con el evento
    * ignsearchlocatorcc:entityFound.
    * @private
    * @param {Array<Number>} extent Extensión del resultado.
+   * @param {String} type Tipo de geometría.
    */
-  zoomToResult_(extent) {
+  zoomToResult_(extent, type) {
     this.map.setBbox(extent);
     this.map.setZoom(this.zoom);
-    if (!this.getImpl().containsExtentView(extent)) {
+    if (type !== 'Point' && !this.getImpl().containsExtentView(extent)) {
       this.map.setBbox(extent);
     }
     this.fire('ignsearchlocatorcc:entityFound', [extent]);
   }
 
   /**
-   * Dirección de un lugar del servicio para el popup: nombre (sin el municipio),
-   * municipio y provincia.
+   * Texto de un lugar del servicio para el popup, según su tipo: nombre y provincia en las
+   * direcciones; dato y tipo en los de POPUP_LABELS; y nombre (sin el municipio), municipio
+   * y provincia en el resto.
    * @private
    * @param {Object} entity Respuesta de find o de reverse.
-   * @returns {String} Dirección.
+   * @returns {String} Texto del popup.
    */
   getAddress_(entity) {
+    const popupLabel = POPUP_LABELS[entity.type];
+    if (popupLabel) {
+      return `${entity[popupLabel.field]} (${getValue(popupLabel.label)})`;
+    }
+    if (entity.type === 'address') {
+      return [entity.name, entity.province].filter((part) => part).join(', ');
+    }
     return [
       entity.name.split(',')[0],
       (entity.municipality || '').toUpperCase(),
@@ -907,7 +953,14 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     const lonLat = [Number(entity.lng), Number(entity.lat)];
     const coordinates = this.getImpl()
       .reprojectReverse(lonLat, 'EPSG:4326', this.map.getProjection().code);
-    this.showPopup_(this.getAddress_(entity), coordinates, lonLat, true);
+    const keepView = POPUP_LABELS[entity.type] !== undefined;
+    // Con MOVE_MAP_EXTRACT la API centra el mapa en cada popup que se añade
+    const moveMap = IDEE.config.MOVE_MAP_EXTRACT;
+    if (keepView) {
+      IDEE.config('MOVE_MAP_EXTRACT', false);
+    }
+    this.showPopup_(this.getAddress_(entity), coordinates, lonLat, true, !keepView);
+    IDEE.config('MOVE_MAP_EXTRACT', moveMap);
   }
 
   /**

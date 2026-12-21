@@ -14,6 +14,8 @@ Se puede filtrar por tipo de información y por ámbito territorial (comunidad a
 - Buscar por referencia catastral.
 - Consultar la referencia catastral de un punto del mapa.
 
+![Imagen1](img/locatorCC-01.png)
+
 Esta extensión es una fachada del servicio Geocoder de CartoCiudad v2. La documentación de sus operaciones está en el Swagger del servicio:
 [URL_SWAGGER_PROD]
 
@@ -32,6 +34,15 @@ Para uso de implementación Cesium:
 ```html
  <link href="https://componentes.idee.es/api-idee/plugins/locatorcc/locatorcc.ol.min.css" rel="stylesheet" />
  <script type="text/javascript" src="https://componentes.idee.es/api-idee/plugins/locatorcc/locatorcc.ol.min.js"></script>
+```
+
+# Uso del histórico de versiones
+
+Existe un histórico de versiones de todos los plugins de API-IDEE en [api-idee-legacy](https://github.com/Desarrollos-IDEE/API-IDEE/tree/master/api-idee-legacy/plugins) para hacer uso de versiones anteriores.
+Ejemplo:
+```html
+ <link href="https://componentes.idee.es/api-idee/plugins/locatorcc/locatorcc-1.0.0.ol.min.css" rel="stylesheet" />
+ <script type="text/javascript" src="https://componentes.idee.es/api-idee/plugins/locatorcc/locatorcc-1.0.0.ol.min.js"></script>
 ```
 
 # Parámetros
@@ -113,7 +124,11 @@ El constructor se inicializa con un JSON con los siguientes atributos:
   Los filtros territoriales (autonomousCommunityCode, provinceCode, municipalityCode, localityId y postalCode) tienen el mismo nombre que los parámetros de la operación candidates del servicio Geocoder y se envían tal cual.
   Se combinan entre sí y con process: solo se obtienen los resultados que cumplen todos los filtros.
   Si los filtros no son coherentes entre sí (por ejemplo, un municipio que no pertenece a la provincia indicada), la búsqueda no devuelve resultados.
-  Los filtros indicados aparecen ya seleccionados en el panel, donde el ámbito territorial se elige por su nombre.
+  Los filtros indicados aparecen ya seleccionados en el panel, donde el ámbito territorial se elige por su nombre (ver Limitaciones).
+
+  Limitaciones:
+  - Los desplegables de comunidad autónoma, provincia, municipio y entidad de población dependen del nivel anterior. Si se indica un filtro sin todos sus niveles superiores (por ejemplo, provinceCode sin autonomousCommunityCode), se aplica en la búsqueda, pero su desplegable aparece desactivado y sin valor seleccionado.
+  - El código postal no depende de ningún otro nivel.
 
   ```javascript
   byPlaceAddressPostal: {

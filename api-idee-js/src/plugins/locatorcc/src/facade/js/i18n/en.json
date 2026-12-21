@@ -20,6 +20,8 @@
   "exact_address": "Exact address",
   "filter": "Filter",
   "clear_filters": "Clear filters",
+  "hide_filters": "Hide filters",
+  "show_filters": "Show filters",
   "no_results": "No results found",
   "srs": "Coordinate system",
   "longitude": "Longitude",
@@ -66,10 +68,23 @@
     "no_cadastral_reference": "You must enter a cadastral reference."
   },
   "textHelp": {
-    "help1": "Location tools on the map.",
-    "help2": "Search for addresses, place names and other entities from the CartoCiudad geocoder, with filters by information type and geographical area.",
-    "help3": "Location by cadastral parcel and cadastral reference.",
-    "help4": "Location by coordinates in different reference systems.",
-    "help5": "Source code"
+    "squemaTitle": "locatorcc",
+    "title": "LOCATORCC",
+    "paragraph1": "This plugin adds a side panel with tools to locate addresses and places, cadastral parcels and coordinates on the map.",
+    "paragraph2": "Each tool is in a tab of the panel. Depending on the viewer configuration, some of them may not be available.",
+    "screenshot1Alt": "List of search results",
+    "screenshot1Description": "Address and place search: type at least three letters to see the results, each one with its type.",
+    "screenshot2Alt": "Filters by information type and geographical area",
+    "screenshot2Description": "In the filter section you can narrow the search by information type and by geographical area. The clear button removes all the filters, and the eye button hides the section without losing them.",
+    "screenshot3Alt": "Address located on the map",
+    "screenshot3Description": "When a result is chosen, the map is centred on it and its name and coordinates are shown.",
+    "screenshot4Alt": "Address of a point on the map",
+    "screenshot4Description": "The button next to the search box gets the address of the point clicked on the map. Press Esc to turn it off.",
+    "screenshot5Alt": "Parcel located by polygon and parcel",
+    "screenshot5Description": "Parcel: choose the province and the municipality, type the polygon and the parcel and press the search button.",
+    "screenshot6Alt": "Cadastral reference located on the map",
+    "screenshot6Description": "Cadastral reference: type it and press the search button. The query button gets the reference of the point clicked on the map.",
+    "screenshot7Alt": "Coordinates located on the map",
+    "screenshot7Description": "Coordinates: choose the coordinate system, type the values and press the locate button."  
   }
 }

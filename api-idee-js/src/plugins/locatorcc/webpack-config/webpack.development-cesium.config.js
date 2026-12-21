@@ -57,6 +57,14 @@ module.exports = {
         exclude: /node_modules/,
         type: 'asset/inline',
       },
+      {
+        test: /\.(png|svg)$/i,
+        exclude: /node_modules/,
+        type: 'asset/resource',
+        generator: {
+          filename: 'images/[name][ext]',
+        },
+      },
     ],
   },
   plugins: [
@@ -72,16 +80,10 @@ module.exports = {
     hot: true,
     // open: true,
     port: 6123,
-    open: 'test/dev.html',
-    static: [
-      {
-        directory: path.join(__dirname, '/../'),
-      },
-      {
-        directory: path.join(__dirname, '..', '..', '..', '..', 'test'),
-        publicPath: '/api-idee-test',
-      },
-    ],
+    open: 'test/dev_cesium.html',
+    static: {
+      directory: path.join(__dirname, '/../'),
+    },
   },
   watchOptions: {
     poll: 1000,

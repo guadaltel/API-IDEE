@@ -231,6 +231,11 @@
       "obsolete": "false",
       "versions": [
         {
+          "api-idee": "2.0",
+          "js": "${api-idee.url}plugins/locatorcc/locatorcc-1.0.0.ol.min.js",
+          "css": "${api-idee.url}plugins/locatorcc/locatorcc-1.0.0.ol.min.css"
+        },
+        {
           "api-idee": "latest",
           "js": "${api-idee.url}plugins/locatorcc/locatorcc.ol.min.js",
           "css": "${api-idee.url}plugins/locatorcc/locatorcc.ol.min.css"

@@ -69,6 +69,7 @@ export const getTranslation = (lang) => {
     configuration.translations[lang].stylemanager = pluginsLanguage.stylemanager[`${lang}Stylemanager`];
     configuration.translations[lang].viewmanagement = pluginsLanguage.viewmanagement[`${lang}Viewmanagement`];
     configuration.translations[lang].locator = pluginsLanguage.locator[`${lang}Locator`];
+    configuration.translations[lang].locatorcc = pluginsLanguage.locatorcc[`${lang}LocatorCC`];
     configuration.translations[lang].locatorscn = pluginsLanguage.locatorscn[`${lang}Locatorscn`];
     configuration.translations[lang].vectorsmanagement = pluginsLanguage.vectorsmanagement[`${lang}Vectorsmanagement`];
     configuration.translations[lang].filteredsearch = pluginsLanguage.filteredsearch[`${lang}Filteredsearch`];

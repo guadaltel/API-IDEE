@@ -57,6 +57,14 @@ module.exports = {
         exclude: /node_modules/,
         type: 'asset/inline',
       },
+      {
+        test: /\.(png|svg)$/i,
+        exclude: /node_modules/,
+        type: 'asset/resource',
+        generator: {
+          filename: 'images/[name][ext]',
+        },
+      },
     ],
   },
   plugins: [
@@ -72,21 +80,10 @@ module.exports = {
     hot: true,
     // open: true,
     port: 6123,
-    open: 'test/dev.html',
-    static: [
-      {
-        directory: path.join(__dirname, '/../'),
-      },
-      // Núcleo compilado en local (npm run build:ol-core en api-idee-js)
-      {
-        directory: path.join(__dirname, '..', '..', '..', '..', 'dist'),
-        publicPath: '/api-idee-dist',
-      },
-      {
-        directory: path.join(__dirname, '..', '..', '..', '..', 'test'),
-        publicPath: '/api-idee-test',
-      },
-    ],
+    open: 'test/dev_ol.html',
+    static: {
+      directory: path.join(__dirname, '/../'),
+    },
   },
   watchOptions: {
     poll: 1000,
