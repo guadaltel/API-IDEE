@@ -302,6 +302,15 @@ const defineLocatorCCTests = (impl) => {
       expect(Number(params.get('lon'))).toBeCloseTo(lonLat[0], 5);
       expect(Number(params.get('lat'))).toBeCloseTo(lonLat[1], 5);
       await expect(page.locator('.m-popup')).toContainText(data.name.split(',')[0], WAIT);
+      // Marcador y popup en la posición del lugar devuelto, no en la del punto pulsado
+      await expect.poll(() => featureCount(page, 'searchresult'), WAIT).toBe(1);
+      await expect(page.locator('.m-popup')).toContainText(Number(data.lng).toFixed(6));
+      await expect(page.locator('.m-popup')).toContainText(Number(data.lat).toFixed(6));
+
+      // Al desactivar la obtención de la dirección se quitan el marcador y el popup
+      await page.click('#m-ignsearchlocatorcc-locate-button');
+      await expect.poll(() => featureCount(page, 'searchresult'), WAIT).toBe(-1);
+      await expect(page.locator('.m-popup')).toHaveCount(0);
     });
 
     test('envía al servicio los tipos y los 5 filtros territoriales combinados', async ({ page }) => {

@@ -150,7 +150,7 @@ El constructor se inicializa con un JSON con los siguientes atributos:
   - **municipalityCode**: Código INE del municipio. Por defecto: ''.
   - **localityId**: Identificador de la población. Es el valor localityCode que devuelve la operación localities-by-municipality del servicio Geocoder. Por defecto: ''.
   - **postalCode**: Código postal. Por defecto: ''.
-  - **reverse**: Indica si se muestra el botón para obtener la dirección de un punto del mapa (<code>true</code>/<code>false</code>). Por defecto: <code>true</code>.
+  - **reverse**: Indica si se muestra el botón para obtener la dirección de un punto del mapa (<code>true</code>/<code>false</code>). La dirección se muestra con un marcador en la posición del lugar que devuelve el servicio y un popup sobre él. Por defecto: <code>true</code>.
   - **resultVisibility**: Indica si se muestra o no la geometría del elemento localizado (<code>true</code>/<code>false</code>). Por defecto: <code>true</code>.
   - **geocoderCoords**: Longitud y latitud (EPSG:4326) cuya dirección se muestra al iniciar el plugin, mediante geocodificación inversa. Se puede indicar como lista o como texto 'lon,lat'. Por defecto: [].
   - **requestStreet**: URL de la operación find del servicio Geocoder con un resultado que aparece cargado al inicio. Se puede usar ^ en lugar de &. Por defecto: ''.

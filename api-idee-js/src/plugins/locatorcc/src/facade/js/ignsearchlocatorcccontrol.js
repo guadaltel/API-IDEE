@@ -273,6 +273,14 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     this.reverseActivated_ = false;
 
     /**
+     * Indica si el resultado del mapa es de la obtención de la dirección de un punto,
+     * para quitarlo al desactivarla.
+     * @private
+     * @type {Boolean}
+     */
+    this.reverseResult_ = false;
+
+    /**
      * Botón para obtener la dirección de un punto del mapa.
      * @private
      * @type {HTMLButtonElement|null}
@@ -850,19 +858,9 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
    * @param {IDEE.Feature} feature Objeto geográfico del lugar.
    */
   addResult_(entity, feature) {
-    if (this.resultLayer_) {
-      this.map.removeLayers(this.resultLayer_);
-    }
+    this.reverseResult_ = false;
     const type = feature.getGeometry().type;
-    const layer = new IDEE.layer.Vector(
-      { name: RESULT_LAYER_NAME },
-      { displayInLayerSwitcher: false },
-    );
-    layer.addFeatures([feature]);
-    this.setResultStyle_(layer, feature);
-    layer.setZIndex(RESULT_Z_INDEX);
-    this.map.addLayers(layer);
-    this.resultLayer_ = layer;
+    const layer = this.setResultLayer_(feature);
     this.zoomToResult_(this.getImpl().getFeatureExtent(feature), type);
 
     if (POPUP_TYPES.includes(entity.type)) {
@@ -874,6 +872,28 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
     } else {
       this.removePopup_();
     }
+  }
+
+  /**
+   * Sustituye la capa del resultado por una con el objeto geográfico indicado.
+   * @private
+   * @param {IDEE.Feature} feature Objeto geográfico del resultado.
+   * @returns {IDEE.layer.Vector} Capa del resultado.
+   */
+  setResultLayer_(feature) {
+    if (this.resultLayer_) {
+      this.map.removeLayers(this.resultLayer_);
+    }
+    const layer = new IDEE.layer.Vector(
+      { name: RESULT_LAYER_NAME },
+      { displayInLayerSwitcher: false },
+    );
+    layer.addFeatures([feature]);
+    this.setResultStyle_(layer, feature);
+    layer.setZIndex(RESULT_Z_INDEX);
+    this.map.addLayers(layer);
+    this.resultLayer_ = layer;
+    return layer;
   }
 
   /**
@@ -1022,6 +1042,9 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
       document.addEventListener('keyup', this.onEscKey_);
       document.body.style.cursor = `url(${IDEE.config.STATIC_RESOURCES_URL}/Simbologia/svg/marcadores/pushpin.svg) 0 20, auto`;
     } else {
+      if (this.reverseResult_) {
+        this.clearResult_();
+      }
       this.map.un(IDEE.evt.CLICK, this.onMapClick_);
       document.removeEventListener('keyup', this.onEscKey_);
       document.body.style.cursor = 'auto';
@@ -1031,7 +1054,9 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
   }
 
   /**
-   * Muestra en un popup la dirección más cercana a un punto.
+   * Muestra la dirección más cercana a un punto: un marcador en la posición del lugar
+   * que devuelve el servicio y un popup sobre él. Si el servicio no devuelve ningún
+   * lugar, solo el popup en el punto pulsado.
    * @private
    * @param {Array<Number>} coord Punto, en la proyección del mapa.
    * @param {Boolean} [panMap] Indica si se mueve el mapa para que se vea el popup (por
@@ -1044,13 +1069,45 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
       .reprojectReverse(coord, this.map.getProjection().code, 'EPSG:4326');
     this.geocoder_.reverse(lonLat[0], lonLat[1])
       .then((entity) => {
-        if (findId === this.findId_) {
-          this.showPopup_(entity ? this.getAddress_(entity) : '-', coord, lonLat, false, panMap);
+        if (findId !== this.findId_) {
+          return null;
         }
+        this.reverseResult_ = this.reverseActivated_;
+        if (!entity || !entity.lng || !entity.lat) {
+          this.showPopup_(entity ? this.getAddress_(entity) : '-', coord, lonLat, false, panMap);
+          return null;
+        }
+        return this.drawReverse_(entity, findId, panMap);
       })
       .catch(() => {
         if (findId === this.findId_) {
           IDEE.dialog.error(getValue('errors.reverse'));
+        }
+      });
+  }
+
+  /**
+   * Dibuja el marcador del lugar que devuelve la geocodificación inversa, en su
+   * longitud y latitud, y muestra su popup sobre él. Si mientras tanto se ha lanzado
+   * otra petición, no se dibuja.
+   * @private
+   * @param {Object} entity Respuesta de reverse-geocode.
+   * @param {Number} findId Número de la petición.
+   * @param {Boolean} panMap Indica si se mueve el mapa para que se vea el popup.
+   * @returns {Promise} Se resuelve al dibujar el marcador.
+   */
+  drawReverse_(entity, findId, panMap) {
+    // La geometría del lugar no se guarda como atributo
+    const properties = { ...entity };
+    delete properties.geom;
+    const lonLat = [Number(entity.lng), Number(entity.lat)];
+    return this.getImpl().readFromWKT(`POINT(${lonLat[0]} ${lonLat[1]})`, properties)
+      .then((feature) => {
+        if (findId === this.findId_) {
+          this.setResultLayer_(feature);
+          const coordinates = this.getImpl()
+            .reprojectReverse(lonLat, 'EPSG:4326', this.map.getProjection().code);
+          this.showPopup_(this.getAddress_(entity), coordinates, lonLat, true, panMap);
         }
       });
   }
@@ -1061,6 +1118,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
    */
   clearResult_() {
     this.findId_ += 1;
+    this.reverseResult_ = false;
     if (this.resultLayer_) {
       this.map.removeLayers(this.resultLayer_);
       this.resultLayer_ = null;
