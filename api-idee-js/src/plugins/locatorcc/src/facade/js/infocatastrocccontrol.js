@@ -4,7 +4,7 @@
 import template from 'templates/infocatastrocc';
 import InfoCatastroCCImpl from 'impl/infocatastrocccontrol';
 import { getValue } from './i18n/language';
-import createPointStyle, { DEFAULT_POINT_STYLE, POPUP_OFFSETS } from './utils';
+import applyPointStyle, { DEFAULT_POINT_STYLE, POPUP_OFFSETS } from './utils';
 
 const ID_INFOCATASTRO = '#m-locatorcc-infocatastro';
 const ID_INFOCATASTRO_PANEL = '#m-infocatastrocc-panel';
@@ -542,12 +542,13 @@ export default class InfoCatastroCCControl extends IDEE.Control {
     this.coordinatesLayer = new IDEE.layer.Vector({
       name: type === 'cadastre' ? LAYER_CADASTRE : LAYER_PARCEL,
     }, { displayInLayerSwitcher: false });
-    this.coordinatesLayer.addFeatures([new IDEE.Feature('localizacion', {
+    const feature = new IDEE.Feature('localizacion', {
       type: 'Feature',
       properties: {},
       geometry: { type: 'Point', coordinates: [x, y] },
-    })]);
-    this.createGeometryStyles();
+    });
+    this.coordinatesLayer.addFeatures([feature]);
+    this.createGeometryStyles(feature);
   }
 
   /**
@@ -556,11 +557,11 @@ export default class InfoCatastroCCControl extends IDEE.Control {
    *
    * @public
    * @function
+   * @param {IDEE.Feature} feature Objeto geográfico del resultado.
    * @api
    */
-  createGeometryStyles() {
-    this.coordinatesLayer.setStyle(createPointStyle(this.pointStyle)
-      || new IDEE.style.Point(DEFAULT_POINT_STYLE));
+  createGeometryStyles(feature) {
+    applyPointStyle(this.coordinatesLayer, feature, this.pointStyle, DEFAULT_POINT_STYLE);
     this.coordinatesLayer.setZIndex(999999999999999);
     this.map.addLayers(this.coordinatesLayer);
   }

@@ -267,6 +267,13 @@ const defineLocatorCCTests = (impl) => {
       });
     });
 
+    test('aplica el zoom configurado a una dirección también en pantalla de móvil', async ({ page }) => {
+      await page.setViewportSize({ width: 393, height: 727 });
+      await addPlugin(page, { zoom: 17 });
+      await selectResult(page, 'address');
+      await expect.poll(() => page.evaluate(() => window.mapjs.getZoom()), WAIT).toBeCloseTo(17, 1);
+    });
+
     test('encuadra el municipio y el popup no mueve el mapa', async ({ page }) => {
       await addPlugin(page);
       const event = nextEvent(page, 'ignsearchlocatorcc:entityFound');

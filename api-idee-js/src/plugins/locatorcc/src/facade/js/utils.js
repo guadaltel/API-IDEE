@@ -2,6 +2,8 @@
  * @module IDEE/plugin/LocatorCC/utils
  */
 
+import setMarkerStyle from 'impl/locatorccmarkerstyle';
+
 /**
  * Estilo del punto si pointStyle no es ninguno de los marcadores. Lo usan las herramientas
  * de coordenadas y de catastro.
@@ -15,7 +17,7 @@ export const DEFAULT_POINT_STYLE = {
 };
 
 /**
- * Desplazamiento del popup sobre cada marcador de createPointStyle. Lo usan las
+ * Desplazamiento del popup sobre cada marcador de applyPointStyle. Lo usan las
  * herramientas de búsqueda y de catastro.
  * @const
  * @type {Object<String, Array<Number>>}
@@ -27,39 +29,47 @@ export const POPUP_OFFSETS = {
 };
 
 /**
- * Marcador de los resultados puntuales según la opción pointStyle del plugin.
- * Lo usan las herramientas de búsqueda, de catastro y de coordenadas.
+ * Icono de cada marcador según la opción pointStyle del plugin.
  * @function
  * @param {String} pointStyle Estilo del marcador: 'pinAzul', 'pinRojo' o 'pinMorado'.
- * @returns {IDEE.style.Point|null} Estilo del marcador, o null si no es ninguno de ellos.
+ * @returns {Object|null} Opciones del icono, o null si no es ninguno de ellos.
  */
-const createPointStyle = (pointStyle) => {
+const getMarkerIcon = (pointStyle) => {
   const url = `${IDEE.config.STATIC_RESOURCES_URL}/Simbologia/svg/marcadores`;
   if (pointStyle === 'pinAzul') {
-    return new IDEE.style.Point({
-      radius: 5,
-      icon: {
-        src: `${url}/marker.svg`,
-        scale: 1.4,
-        fill: { color: '#71a7d3' },
-        stroke: { width: 30, color: 'white' },
-        anchor: [0.5, 1],
-      },
-    });
+    return {
+      src: `${url}/marker.svg`,
+      scale: 1.4,
+      fill: { color: '#71a7d3' },
+      stroke: { width: 30, color: 'white' },
+    };
   }
   if (pointStyle === 'pinRojo') {
-    return new IDEE.style.Point({
-      radius: 5,
-      icon: { src: `${url}/pinign.svg`, anchor: [0.5, 1] },
-    });
+    return { src: `${url}/pinign.svg` };
   }
   if (pointStyle === 'pinMorado') {
-    return new IDEE.style.Point({
-      radius: 5,
-      icon: { src: `${url}/m-pin-24.svg`, anchor: [0.5, 1] },
-    });
+    return { src: `${url}/m-pin-24.svg` };
   }
   return null;
 };
 
-export default createPointStyle;
+/**
+ * Pone a la capa de un resultado puntual el marcador de la opción pointStyle del plugin.
+ * Lo usan las herramientas de búsqueda, de catastro y de coordenadas.
+ * @function
+ * @param {IDEE.layer.Vector} layer Capa con el punto.
+ * @param {IDEE.Feature} feature Objeto geográfico del punto.
+ * @param {String} pointStyle Estilo del marcador: 'pinAzul', 'pinRojo', o 'pinMorado'.
+ * @param {Object} [defaultStyle] Estilo del punto si pointStyle no es ninguno de ellos.
+ * Sin él se queda el estilo por defecto de la capa.
+ */
+const applyPointStyle = (layer, feature, pointStyle, defaultStyle) => {
+  const icon = getMarkerIcon(pointStyle);
+  if (icon) {
+    setMarkerStyle(layer, feature, icon);
+  } else if (defaultStyle) {
+    layer.setStyle(new IDEE.style.Generic({ point: defaultStyle }));
+  }
+};
+
+export default applyPointStyle;

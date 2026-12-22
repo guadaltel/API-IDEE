@@ -5,7 +5,7 @@
 import template from 'templates/xylocatorcc';
 import XYLocatorCCImpl from 'impl/xylocatorcccontrol';
 import { getValue } from './i18n/language';
-import createPointStyle, { DEFAULT_POINT_STYLE } from './utils';
+import applyPointStyle, { DEFAULT_POINT_STYLE } from './utils';
 
 const ID_XYLOCATOR = '#m-locatorcc-xylocator';
 const ID_XYLOCATOR_PANEL = '#m-xylocatorcc-panel';
@@ -307,14 +307,14 @@ export default class XYLocatorCCControl extends IDEE.Control {
     this.map.setZoom(this.zoom);
     this.fire('xylocatorcc:locationCentered', [{ zoom: this.zoom, center: [x, y] }]);
 
-    this.layer_ = new IDEE.layer.Vector({ name: LAYER_NAME }, { displayInLayerSwitcher: false });
-    this.layer_.addFeatures([new IDEE.Feature('localizacion', {
+    const feature = new IDEE.Feature('localizacion', {
       type: 'Feature',
       properties: {},
       geometry: { type: 'Point', coordinates: [x, y] },
-    })]);
-    this.layer_.setStyle(createPointStyle(this.pointStyle)
-      || new IDEE.style.Point(DEFAULT_POINT_STYLE));
+    });
+    this.layer_ = new IDEE.layer.Vector({ name: LAYER_NAME }, { displayInLayerSwitcher: false });
+    this.layer_.addFeatures([feature]);
+    applyPointStyle(this.layer_, feature, this.pointStyle, DEFAULT_POINT_STYLE);
     this.map.addLayers(this.layer_);
   }
 

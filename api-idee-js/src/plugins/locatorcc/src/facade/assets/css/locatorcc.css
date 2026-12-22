@@ -68,7 +68,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--ide-color-white);
+    background: var(--idee-color-white);
 }
 
 #m-ignsearchlocatorcc-search-bar>.m-input-search {
@@ -82,7 +82,7 @@
     border-color: var(--idee-color-neutral-50);
 }
 
-/* Sin scroll propio: se deplaza todo el apartafo, con el buscador fijoarriva */
+/* Sin scroll propio: se deplaza todo el apartado, con el buscador fijo arriba */
 .m-ignsearchlocatorcc-search-frame>.m-ignsearchlocatorcc-results {
     width: 100%;
     flex-grow: 1;

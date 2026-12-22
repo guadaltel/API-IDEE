@@ -22,7 +22,6 @@ Esta extensión es una fachada del servicio Geocoder de CartoCiudad v2. La docum
 
 # Dependencias
 
-Para que el plugin funcione correctamente es necesario importar las siguientes dependencias en el documento html:
 Para uso de implementación OpenLayers:
 - **locatorcc.ol.min.js**
 - **locatorcc.ol.min.css**
@@ -47,28 +46,34 @@ Ejemplo:
 
 # Parámetros
 
+Si no se indica ningún atributo, el plugin se añade con los valores por defecto: las tres herramientas, a la derecha y plegado.
+
+```javascript
+const mp = new IDEE.plugin.LocatorCC();
+```
+
 El constructor se inicializa con un JSON con los siguientes atributos:
 
-- **position**:  Ubicación del plugin sobre el mapa.
-  - 'left' - A la izquierda.
-  - 'right' - A la derecha.
-- **collapsed**: Indica si el plugin viene colapsado de entrada (true/false). Por defecto: true.
-- **collapsible**: Indica si el plugin se puede colapsar (true/false). Por defecto: true.
+- **position**: Ubicación del plugin sobre el mapa (por defecto <code>right</code>).
+  - 'left' (<code>LEFT</code>) - A la izquierda.
+  - 'right' (<code>RIGHT</code>) - A la derecha.
+- **collapsed**: Indica si el plugin viene colapsado de entrada (<code>true</code>/<code>false</code>). Por defecto: <code>true</code>.
+- **collapsible**: Indica si el plugin se puede colapsar (<code>true</code>/<code>false</code>). Por defecto: <code>true</code>.
 - **order**: Determina la prioridad visual dentro del contenedor. Un valor más alto desplaza el botón hacia el final del flujo.
-- **tooltip**: Texto que se muestra al dejar el ratón encima del plugin. Por defecto: Localización.
+- **tooltip**: Texto que se muestra al dejar el ratón encima del plugin. Por defecto: <code>Localización</code>.
 - **svgPath**: URL del icono del botón del plugin. Por defecto: el icono de localización de IDEE.
-- **zoom**: Zoom que aplicará al mostrar un resultado de tipo puntual. Por defecto: 16.
-- **useProxy**: Indica si las peticiones al REST Geocoder pasan por el proxy de la API (true/false). Por defecto: la configuración de la API (IDEE.useproxy).
-  - Nota: sólo afecta a las peticiones de la búsqueda de direcciones y lugares. Las peticiones a Catastro se hacen directamente al servicio.
+- **zoom**: Zoom que aplicará al mostrar un resultado de tipo puntual. Por defecto: <code>16</code>.
+- **useProxy**: Indica si las peticiones al REST Geocoder pasan por el proxy de la API (<code>true</code>/<code>false</code>). Por defecto: la configuración de la API (IDEE.useproxy).
+  - Nota: solo afecta a las peticiones de la búsqueda de direcciones y lugares. Las peticiones a Catastro se hacen directamente al servicio.
 - **pointStyle**: Tipo de icono a mostrar cuando se encuentra un resultado de tipo puntual.
-  - 'pinAzul' (por defecto)
-  - 'pinRojo'
-  - 'pinMorado'
-- **byParcelCadastre**: Indica si el control de localización por parcela y referencia catastral se añade al plugin (true/false/Object). Por defecto: true. Para modificar los valores por defecto de este control se seguirá el siguiente formato:
-  - **cadastreWMS**: Url del servicio para la consulta por referencia catastral. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_RCCOOR'.
-  - **CMC_url**: Url del servicio para la consulta de municipios de una provincia. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCallejeroCodigos.asmx/ConsultaMunicipioCodigos'.
-  - **DNPPP_url**: Url del servicio para la consulta de datos no protegidos para un inmueble por su polígono parcela. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCallejeroCodigos.asmx/Consulta_DNPPP_Codigos'.
-  - **CPMRC_url**: Url del servicio para consulta de coordenadas por provincia, municipio y referencia catastral. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_CPMRC'.
+  - <code>'pinAzul'</code> (por defecto)
+  - <code>'pinRojo'</code>
+  - <code>'pinMorado'</code>
+- **byParcelCadastre**: Indica si el control de localización por parcela y referencia catastral se añade al plugin (<code>true</code>/<code>false</code>/<code>Object</code>). Por defecto: <code>true</code>. Para modificar los valores por defecto de este control se seguirá el siguiente formato:
+  - **cadastreWMS**: URL del servicio para la consulta por referencia catastral. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_RCCOOR'.
+  - **CMC_url**: URL del servicio para la consulta de municipios de una provincia. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCallejeroCodigos.asmx/ConsultaMunicipioCodigos'.
+  - **DNPPP_url**: URL del servicio para la consulta de datos no protegidos para un inmueble por su polígono parcela. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCallejeroCodigos.asmx/Consulta_DNPPP_Codigos'.
+  - **CPMRC_url**: URL del servicio para consulta de coordenadas por provincia, municipio y referencia catastral. Por defecto: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_CPMRC'.
 
   ```javascript
   byParcelCadastre: {
@@ -78,8 +83,19 @@ El constructor se inicializa con un JSON con los siguientes atributos:
     CPMRC_url: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_CPMRC'
   }
   ```
-  (Válido sólo para la creación del plugin por JS y API-REST en base64).
-- **byCoordinates**: Indica si el control de localización por coordenadas se añade al plugin (true/false/Object). Por defecto: true. Para modificar los valores por defecto de este control se seguirá el siguiente formato:
+  (Válido solo para la creación del plugin por JS y API-REST en base64).
+
+  ```javascript
+  // Ejemplo con solo la búsqueda por parcela catastral, con el panel a la izquierda, abierto y sin posibilidad de plegarse:
+  const mp = new IDEE.plugin.LocatorCC({
+    position: 'left',
+    collapsed: false,
+    collapsible: false,
+    byCoordinates: false,
+    byPlaceAddressPostal: false,
+  });
+  ```
+- **byCoordinates**: Indica si el control de localización por coordenadas se añade al plugin (<code>true</code>/<code>false</code>/<code>Object</code>). Por defecto: <code>true</code>. Para modificar los valores por defecto de este control se seguirá el siguiente formato:
   - **projections**: Proyecciones de origen que se mostrarán para seleccionar las coordenadas a localizar. Cada una tiene title, code y units ('d' grados decimales, 'dms' grados, minutos y segundos, 'm' metros). Por defecto:
   ```javascript
   [
@@ -106,23 +122,41 @@ El constructor se inicializa con un JSON con los siguientes atributos:
     help: 'https://epsg.io/'
   }
   ```
-  (Válido sólo para la creación del plugin por JS y API-REST en base64).
-- **byPlaceAddressPostal**: Indica si el control de búsqueda de direcciones y lugares se añade al plugin (true/false/Object). Por defecto: true. Para modificar los valores por defecto de este control se seguirá el siguiente formato:
+  (Válido solo para la creación del plugin por JS y API-REST en base64).
+
+  ```javascript
+  // Ejemplo con solo la localización por coordenadas, con dos sistemas de referencia, el marcador rojo y zoom 14:
+  const mp = new IDEE.plugin.LocatorCC({
+    collapsed: false,
+    zoom: 14,
+    pointStyle: 'pinRojo',
+    byParcelCadastre: false,
+    byPlaceAddressPostal: false,
+    byCoordinates: {
+      projections: [
+        { title: 'WGS84 geographic (4326) dd', code: 'EPSG:4326', units: 'd' },
+        { title: 'ETRS89 UTM zone 31N (25831)', code: 'EPSG:25831', units: 'm' },
+      ],
+      help: 'https://epsg.io/',
+    },
+  });
+  ```
+- **byPlaceAddressPostal**: Indica si el control de búsqueda de direcciones y lugares se añade al plugin (<code>true</code>/<code>false</code>/<code>Object</code>). Por defecto: <code>true</code>. Para modificar los valores por defecto de este control se seguirá el siguiente formato:
   - **urlGeocoder**: URL base del REST Geocoder de CartoCiudad v2. Por defecto: '[URL_GEOCODER_PROD]'.
-  - **maxResults**: Número máximo de resultados de la búsqueda, de 1 a 100. Por defecto: 35.
+  - **maxResults**: Número máximo de resultados de la búsqueda, de 1 a 100. Por defecto: <code>35</code>.
   - **process**: Tipos de información en los que se busca, separados por comas (ver la tabla de tipos de información). Aparecen ya marcados en el panel. Por defecto: '' (se busca en todos).
   - **autonomousCommunityCode**: Código INE de la comunidad autónoma. Por defecto: ''.
   - **provinceCode**: Código INE de la provincia. Por defecto: ''.
   - **municipalityCode**: Código INE del municipio. Por defecto: ''.
   - **localityId**: Identificador de la población. Es el valor localityCode que devuelve la operación localities-by-municipality del servicio Geocoder. Por defecto: ''.
   - **postalCode**: Código postal. Por defecto: ''.
-  - **reverse**: Indica si se muestra el botón para obtener la dirección de un punto del mapa (true/false). Por defecto: true.
-  - **resultVisibility**: Indica si se muestra o no la geometría del elemento localizado (true/false). Por defecto: true.
+  - **reverse**: Indica si se muestra el botón para obtener la dirección de un punto del mapa (<code>true</code>/<code>false</code>). Por defecto: <code>true</code>.
+  - **resultVisibility**: Indica si se muestra o no la geometría del elemento localizado (<code>true</code>/<code>false</code>). Por defecto: <code>true</code>.
   - **geocoderCoords**: Longitud y latitud (EPSG:4326) cuya dirección se muestra al iniciar el plugin, mediante geocodificación inversa. Se puede indicar como lista o como texto 'lon,lat'. Por defecto: [].
   - **requestStreet**: URL de la operación find del servicio Geocoder con un resultado que aparece cargado al inicio. Se puede usar ^ en lugar de &. Por defecto: ''.
 
   Los filtros territoriales (autonomousCommunityCode, provinceCode, municipalityCode, localityId y postalCode) tienen el mismo nombre que los parámetros de la operación candidates del servicio Geocoder y se envían tal cual.
-  Se combinan entre sí y con process: solo se obtienen los resultados que cumplen todos los filtros.
+  Se combinan entre sí y con los tipos de información: solo se obtienen los resultados que cumplen todos los filtros.
   Si los filtros no son coherentes entre sí (por ejemplo, un municipio que no pertenece a la provincia indicada), la búsqueda no devuelve resultados.
   Los filtros indicados aparecen ya seleccionados en el panel, donde el ámbito territorial se elige por su nombre (ver Limitaciones).
 
@@ -144,7 +178,70 @@ El constructor se inicializa con un JSON con los siguientes atributos:
     geocoderCoords: [-5.741757, 41.512058]
   }
   ```
-  (Válido sólo para la creación del plugin por JS y API-REST en base64).
+  (Válido solo para la creación del plugin por JS y API-REST en base64).
+
+  ```javascript
+  // Solo la búsqueda de direcciones y lugares. Se buscan calles y portales en el municipio de Sevilla, con la comunidad autónoma, la provincia y el municipio ya seleccionados en el panel:
+  
+  const mp = new IDEE.plugin.LocatorCC({
+    collapsed: false,
+    byParcelCadastre: false,
+    byCoordinates: false,
+    byPlaceAddressPostal: {
+      process: 'street,address',
+      autonomousCommunityCode: '01',
+      provinceCode: '41',
+      municipalityCode: '41091',
+    },
+  });
+  ```
+
+  ```javascript
+  // Búsqueda limitada a un código postal, con un máximo de 10 resultados y sin el botón de geocodificación inversa:
+
+  const mp = new IDEE.plugin.LocatorCC({
+    collapsed: false,
+    byPlaceAddressPostal: {
+      postalCode: '41004',
+      maxResults: 10,
+      reverse: false,
+    },
+  });
+  ```
+
+  ```javascript
+  // Dirección de unas coordenadas al iniciar el plugin. geocoderCoords no centra el mapa, así que el centro y el zoom se indican en el propio mapa:
+
+  const map = IDEE.map({
+    container: 'map',
+    center: [-412283, 4926270],
+    zoom: 17,
+  });
+
+  const mp = new IDEE.plugin.LocatorCC({
+    collapsed: false,
+    byPlaceAddressPostal: {
+      geocoderCoords: [-3.703583, 40.416705],
+    },
+  });
+
+  map.addPlugin(mp);
+  ```
+
+  ```javascript
+  // Búsqueda sin dibujar el resultado en el mapa. Se puede usar el evento ignsearchlocatorcc:entityFound para saber cuándo se ha encontrado:
+
+  const mp = new IDEE.plugin.LocatorCC({
+    collapsed: false,
+    byPlaceAddressPostal: {
+      resultVisibility: false,
+    },
+  });
+
+  mp.on('ignsearchlocatorcc:entityFound', (extent) => {
+    console.log('Resultado encontrado', extent);
+  });
+  ```
 
 ### Tipos de información (process)
 

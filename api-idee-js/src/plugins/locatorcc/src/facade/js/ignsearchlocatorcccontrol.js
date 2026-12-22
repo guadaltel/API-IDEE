@@ -6,7 +6,7 @@ import results from 'templates/ignsearchlocatorcc-results';
 import IGNSearchLocatorCCImpl from 'impl/ignsearchlocatorcccontrol';
 import { TERRITORIAL_FILTERS } from './geocoder/geocoderservice';
 import { getValue } from './i18n/language';
-import createPointStyle, { POPUP_OFFSETS } from './utils';
+import applyPointStyle, { POPUP_OFFSETS } from './utils';
 
 const ID_IGN_SEARCH = '#m-locatorcc-ignsearch';
 const ID_IGNSEARCH_PANEL = '#m-ignsearchlocatorcc-panel';
@@ -859,10 +859,7 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
       { displayInLayerSwitcher: false },
     );
     layer.addFeatures([feature]);
-    const style = this.createResultStyle_(type);
-    if (style) {
-      layer.setStyle(style);
-    }
+    this.setResultStyle_(layer, feature);
     layer.setZIndex(RESULT_Z_INDEX);
     this.map.addLayers(layer);
     this.resultLayer_ = layer;
@@ -880,27 +877,33 @@ export default class IGNSearchLocatorCCControl extends IDEE.Control {
   }
 
   /**
-   * Estilo del resultado según su geometría: marcador para los
-   * puntos, contorno para los polígonos y estilo por defecto para las líneas. Si el
+   * Pone a la capa del resultado el estilo según su geometría: marcador para los
+   * puntos y contorno azul para las líneas y los polígonos. Si el
    * resultado no se debe ver, un estilo transparente.
    * @private
-   * @param {String} type Tipo de geometría.
-   * @returns {IDEE.Style|null} Estilo, o null para el estilo por defecto.
+   * @param {IDEE.layer.Vector} layer Capa del resultado.
+   * @param {IDEE.Feature} feature Objeto geográfico del resultado.
    */
-  createResultStyle_(type) {
+  setResultStyle_(layer, feature) {
+    const { type } = feature.getGeometry();
     if (!this.resultVisibility_) {
-      return new IDEE.style.Polygon({ fill: { color: 'black', opacity: 0 } });
+      const transparent = { color: 'black', opacity: 0 };
+      layer.setStyle(new IDEE.style.Generic({
+        point: { fill: transparent },
+        line: { stroke: transparent },
+        polygon: { fill: transparent },
+      }));
+    } else if (type === 'Point') {
+      applyPointStyle(layer, feature, this.pointStyle);
+    } else {
+      layer.setStyle(new IDEE.style.Generic({
+        line: { stroke: { color: '#3399CC', width: 2 } },
+        polygon: {
+          fill: { color: '#3399CC', opacity: 0 },
+          stroke: { color: '#3399CC', width: 2 },
+        },
+      }));
     }
-    if (type === 'Point') {
-      return createPointStyle(this.pointStyle);
-    }
-    if (type.indexOf('Polygon') > -1 || type.indexOf('Collection') > -1) {
-      return new IDEE.style.Polygon({
-        fill: { color: '#3399CC', opacity: 0 },
-        stroke: { color: '#3399CC', width: 2 },
-      });
-    }
-    return null;
   }
 
   /**
