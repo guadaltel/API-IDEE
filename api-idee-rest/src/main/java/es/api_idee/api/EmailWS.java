@@ -150,63 +150,71 @@ public class EmailWS {
 	   try {
 		   message.addHeader("Access-Control-Allow-Origin", "*");
 		   message.setFrom(new InternetAddress(remitente));
-		   message.addRecipient(Message.RecipientType.TO, new InternetAddress(destinatario)); //Se podrían añadir varios de la misma manera
-		   message.setSubject(asunto.replaceAll("[\\r\\n]+", " "));
-		   if (!cuerpo.trim().startsWith("{")) {
-			   // texto plano (solicitud de dominio del proxy): solo al correo configurado, sin plantilla ni adjunto
-			   String permitido = domainRequestEmail();
-			   if (permitido.isEmpty() || !permitido.equalsIgnoreCase(destinatario.trim())) {
-				   throw new Exception("Destinatario no permitido");
+		   if (cuerpo == null || !cuerpo.trim().startsWith("{")) {
+			   // texto simple (solicitud de dominio del proxy): siempre al correo configurado
+			   // en el servidor, se ignora mailto para que no se pueda enviar a cualquier direccion
+			   destinatario = configProperties.getString("proxy.domain_request_email").trim();
+			   if (destinatario.isEmpty()) {
+				   throw new Exception("Solicitud de dominio no configurada");
 			   }
-			   message.setText(cuerpo, "UTF-8");
+		   }
+		   message.addRecipient(Message.RecipientType.TO, new InternetAddress(destinatario)); //Se podrían añadir varios de la misma manera
+		   message.setSubject(asunto);
+		   if (cuerpo != null && cuerpo.trim().startsWith("{")) {
+		   // JSON (incidencia): plantilla email.ftl con adjunto geojson
+		   JSONObject body = new JSONObject(cuerpo);
+		   JSONArray jsonArray = body.getJSONArray("features");
+		   JSONObject jsonFeature = jsonArray.getJSONObject(0);
+		   JSONObject properties = jsonFeature.getJSONObject("properties");
+		   String shareURL = properties.getString("URL");
+		   String apiURL = properties.getString("API_URL");
+		   Map<String, Object> data = new HashMap<String, Object>();
+		   data.put("subject", asunto);
+		   data.put("destinatary", destinatario);
+		   data.put("sendername", properties.getString("emailName"));
+		   data.put("senderemail", properties.getString("emailUser"));
+		   data.put("errDescription", properties.getString("errDescripcion"));
+		   data.put("apiURL", apiURL);
+		   if(properties.getString("URL").equals("")) {
+			data.put("shareURL", "");
+			data.put("contentURL", "");
 		   } else {
-			   JSONObject body = new JSONObject(cuerpo);
-			   JSONArray jsonArray = body.getJSONArray("features");
-			   JSONObject jsonFeature = jsonArray.getJSONObject(0);
-			   JSONObject properties = jsonFeature.getJSONObject("properties");
-			   String shareURL = properties.getString("URL");
-			   String apiURL = properties.getString("API_URL");
+			data.put("shareURL", shareURL);
+			data.put("contentURL", "URL Visualizador: ");
+		   }
+		   //data.put("sendergeometry", cuerpo);
+		   String bodyData = getTemplate(data, "email.ftl");
+		   BodyPart adjunto = new MimeBodyPart();
+		   properties.remove("URL");
+		   properties.remove("API_URL");
+		   properties.put("url", shareURL); // ?¿
+		   jsonFeature.put("properties", properties);
+		   jsonArray.put(0, jsonFeature);
+		   body.put("features", jsonArray);
+		   File geojsonFile = createGeoJSONFile(body.toString(), identifier);
+		   adjunto.setDataHandler(new DataHandler(new FileDataSource(geojsonFile)));
+		   String newName = geojsonFile.getName().split(identifier)[0] + identifier + ".geojson";
+		   adjunto.setFileName(newName);
+		   BodyPart texto = new MimeBodyPart();
+		   texto.setContent(bodyData, "text/html; charset=utf-8");
+		   MimeMultipart multiparte = new MimeMultipart();
+		   multiparte.addBodyPart(adjunto);
+		   if (fichAdjunto != null) {
+			   BodyPart adjunto2 = new MimeBodyPart();
+			   adjunto2.setDataHandler(new DataHandler(new FileDataSource(fichAdjunto)));
+			   String[] splittedName = fichAdjunto.getName().split("\\.");
+			   adjunto2.setFileName("adjunto_" + identifier + "." + splittedName[splittedName.length - 1]);
+			   multiparte.addBodyPart(adjunto2);
+		   }
+
+		   multiparte.addBodyPart(texto);
+		   message.setContent(multiparte);
+		   } else {
+			   // texto simple: plantilla email_text.ftl (cabecera + texto + pie)
 			   Map<String, Object> data = new HashMap<String, Object>();
 			   data.put("subject", asunto);
-			   data.put("destinatary", destinatario);
-			   data.put("sendername", properties.getString("emailName"));
-			   data.put("senderemail", properties.getString("emailUser"));
-			   data.put("errDescription", properties.getString("errDescripcion"));
-			   data.put("apiURL", apiURL);
-			   if(properties.getString("URL").equals("")) {
-				data.put("shareURL", "");
-				data.put("contentURL", "");
-			   } else {
-				data.put("shareURL", shareURL);
-				data.put("contentURL", "URL Visualizador: ");
-			   }
-			   //data.put("sendergeometry", cuerpo);
-			   String bodyData = getTemplate(data);
-			   BodyPart adjunto = new MimeBodyPart();
-			   properties.remove("URL");
-			   properties.remove("API_URL");
-			   properties.put("url", shareURL); // ?¿
-			   jsonFeature.put("properties", properties);
-			   jsonArray.put(0, jsonFeature);
-			   body.put("features", jsonArray);
-			   File geojsonFile = createGeoJSONFile(body.toString(), identifier);
-			   adjunto.setDataHandler(new DataHandler(new FileDataSource(geojsonFile)));
-			   String newName = geojsonFile.getName().split(identifier)[0] + identifier + ".geojson";
-			   adjunto.setFileName(newName);
-			   BodyPart texto = new MimeBodyPart();
-			   texto.setContent(bodyData, "text/html; charset=utf-8");
-			   MimeMultipart multiparte = new MimeMultipart();
-			   multiparte.addBodyPart(adjunto);
-			   if (fichAdjunto != null) {
-				   BodyPart adjunto2 = new MimeBodyPart();
-				   adjunto2.setDataHandler(new DataHandler(new FileDataSource(fichAdjunto)));
-				   String[] splittedName = fichAdjunto.getName().split("\\.");
-				   adjunto2.setFileName("adjunto_" + identifier + "." + splittedName[splittedName.length - 1]);
-				   multiparte.addBodyPart(adjunto2);
-			   }
-
-			   multiparte.addBodyPart(texto);
-			   message.setContent(multiparte);
+			   data.put("bodyText", cuerpo == null ? "" : cuerpo);
+			   message.setContent(getTemplate(data, "email_text.ftl"), "text/html; charset=utf-8");
 		   }
 		   transport = session.getTransport("smtp");
 		   if (usuario != null && !usuario.isEmpty() && password != null && !password.isEmpty()) {
@@ -233,24 +241,14 @@ public class EmailWS {
 	   return result;
    }
 
-   /** Correo de las solicitudes de dominio (proxy.domain_request_email); vacio si no esta configurado. */
-   private String domainRequestEmail() {
-	   try {
-		   String email = configProperties.getString("proxy.domain_request_email").trim();
-		   return email.contains("${") ? "" : email;
-	   } catch (java.util.MissingResourceException e) {
-		   return "";
-	   }
-   }
-
-   private static String getTemplate(Map<String, Object> data) {
+   private static String getTemplate(Map<String, Object> data, String templateName) {
 		String result = null;
 		@SuppressWarnings("deprecation")
 		Configuration cfg = new Configuration();
 		cfg.setClassForTemplateLoading(EmailWS.class, "/");
 		Template template;
 		try {
-			template = cfg.getTemplate("email.ftl");
+			template = cfg.getTemplate(templateName);
 			StringWriter out = new StringWriter();
 			template.process(data, out);
 			out.flush();

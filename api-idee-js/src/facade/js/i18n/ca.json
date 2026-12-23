@@ -238,13 +238,12 @@
     "title": "Coordenades del punter"
   },
   "domain_request": {
-    "message": "El servei «{domain}» no està permès al proxy.",
     "send": "Sol·licitar per correu",
     "subject": "Sol·licitud de domini per al proxy",
-    "body_domain": "Domini sol·licitat",
+    "body_domain": "Dominis sol·licitats",
     "body_page": "Pàgina des de la qual se sol·licita",
     "title": "Sol·licitar domini",
-    "dialog_message": "Sol·licitud d'inclusió del domini «{domain}» al proxy. Podeu afegir un comentari.",
+    "dialog_message": "Els serveis següents no estan permesos al proxy. Marqueu els dominis que voleu sol·licitar i, si voleu, afegiu-hi un comentari.",
     "comment": "Comentari (opcional)",
     "sent": "Sol·licitud enviada",
     "send_error": "No s'ha pogut enviar la sol·licitud"

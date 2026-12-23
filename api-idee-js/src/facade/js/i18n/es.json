@@ -238,13 +238,12 @@
     "title": "Coordenadas del puntero"
   },
   "domain_request": {
-    "message": "El servicio «{domain}» no está permitido en el proxy.",
     "send": "Solicitar por correo",
     "subject": "Solicitud de dominio para el proxy",
-    "body_domain": "Dominio solicitado",
+    "body_domain": "Dominios solicitados",
     "body_page": "Página desde la que se solicita",
     "title": "Solicitar dominio",
-    "dialog_message": "Solicitud de inclusión del dominio «{domain}» en el proxy. Puede añadir un comentario.",
+    "dialog_message": "Los siguientes servicios no están permitidos en el proxy. Marque los dominios que quiere solicitar y, si lo desea, añada un comentario.",
     "comment": "Comentario (opcional)",
     "sent": "Solicitud enviada",
     "send_error": "No se pudo enviar la solicitud"

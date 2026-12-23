@@ -96,6 +96,18 @@ function fun(IDEE_) {
   IDEE_.config('PROXY_POST_URL', `${BASE_URL}proxyPost`);
 
   /**
+   * Indica si se ofrece al usuario solicitar por correo un dominio rechazado
+   * por el proxy. El destinatario lo fija el servidor (proxy.domain_request_email).
+   * Con false el proxy sigue bloqueando los dominios; solo no se muestra el aviso.
+   * En desarrollo esta desactivado: la pagina proxy-domain-request lo activa.
+   * @const
+   * @type {boolean}
+   * @public
+   * @api stable
+   */
+  IDEE_.config('DOMAIN_REQUEST', false);
+
+  /**
    * The static resources URL
    * @const
    * @type {string}

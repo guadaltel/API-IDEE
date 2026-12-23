@@ -94,6 +94,20 @@ const manageProxy = (url, methodType) => {
 };
 
 /**
+ * Avisa del rechazo de dominio solo si la respuesta viene del proxy: el texto
+ * de un servidor externo consultado directamente no se tiene en cuenta.
+ *
+ * @function
+ * @param {Boolean} usedProxy Indica si la petición se hizo a través del proxy.
+ * @param {String} text Respuesta o mensaje de error.
+ */
+const checkProxyRejection = (usedProxy, text) => {
+  if (usedProxy) {
+    notifyDomainNotAllowed(text);
+  }
+};
+
+/**
  * Petición basada en JSONP.
  *
  * @function
@@ -109,7 +123,9 @@ const jsonp = (urlVar, data, options) => {
     url = addParameters(url, data);
   }
 
-  if (useproxy) {
+  // se guarda al lanzar la petición: useproxy puede cambiar antes de la respuesta
+  const usedProxy = !!useproxy;
+  if (usedProxy) {
     url = manageProxy(url, method.GET);
   }
 
@@ -137,8 +153,8 @@ const jsonp = (urlVar, data, options) => {
 
       const response = new Response();
       response.parseProxy(proxyResponse);
-      if (proxyResponse.error) {
-        notifyDomainNotAllowed(proxyResponse.message);
+      if (proxyResponse.error === true) {
+        checkProxyRejection(usedProxy, proxyResponse.message);
       }
 
       userCallback(response);
@@ -152,18 +168,24 @@ const jsonp = (urlVar, data, options) => {
 };
 
 /**
- * Detecta si un error es de tipo CORS
+ * Detecta si un error puede ser de tipo CORS. El navegador no indica el motivo del
+ * fallo (CORS, DNS, red...): siempre deja status 0 y la respuesta vacía. Lo que sí se
+ * puede descartar es CORS cuando la URL es del mismo origen que la página.
  *
  * @function
  * @param {Object} xhr Objeto XMLHttpRequest.
- * @returns {Boolean} Verdadero si es error CORS.
+ * @param {String} url URL de la petición.
+ * @returns {Boolean} Verdadero si puede ser un error CORS.
  * @api
  */
-const isCorsError = (xhr) => {
-  // Error CORS típicamente tiene status 0 y no hay respuesta
-  // También puede ocurrir cuando hay un error de red sin status
-  return (xhr.status === 0 && xhr.responseText === '')
-      || (xhr.status === 0 && !xhr.responseURL);
+const isCorsError = (xhr, url) => {
+  let crossOrigin = false;
+  try {
+    crossOrigin = new URL(url, window.location.href).origin !== window.location.origin;
+  } catch (err) {
+    // URL no válida: no es un error CORS
+  }
+  return crossOrigin && xhr.status === 0;
 };
 
 /**
@@ -198,8 +220,8 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
     url = manageProxy(url, methodType);
   }
 
-  // parses parameters to string
-  if (isObject(data)) {
+  // parses parameters to string (FormData se envia tal cual, como multipart)
+  if (isObject(data) && !(data instanceof FormData)) {
     if (methodType === method.GET) {
       url = addParameters(url, data);
     } else {
@@ -241,7 +263,7 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
         if (proxyXhr.readyState === 4) {
           const proxyResponse = new Response();
           proxyResponse.parseXmlHttp(proxyXhr);
-          notifyDomainNotAllowed(proxyResponse.text);
+          checkProxyRejection(true, proxyResponse.text);
           success(proxyResponse);
         }
       };
@@ -249,7 +271,7 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
         fail(new Error('Request failed even with proxy'));
       };
       proxyXhr.open(methodType, proxyUrl, true);
-      if (methodType === method.POST && isObject(dataVar)) {
+      if (methodType === method.POST && isObject(dataVar) && !(dataVar instanceof FormData)) {
         proxyXhr.send(JSON.stringify(dataVar));
       } else {
         proxyXhr.send(dataVar);
@@ -261,12 +283,10 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
         const response = new Response();
         response.parseXmlHttp(xhr);
 
-        if (shouldUseProxy) {
-          notifyDomainNotAllowed(response.text);
-        }
+        checkProxyRejection(shouldUseProxy, response.text);
 
         // Si es modo condicional y hay error CORS, reintentar con proxy
-        if (useProxy === 'conditional' && !shouldUseProxy && isCorsError(xhr)) {
+        if (useProxy === 'conditional' && isCorsError(xhr, url)) {
           retryWithProxy();
         } else {
           success(response);
@@ -274,8 +294,8 @@ const ajax = (urlVar, dataVar, methodType, useProxy, headers) => {
       }
     };
     xhr.onerror = () => {
-      // Si es modo condicional y hay error de red, reintentar con proxy
-      if (useProxy === 'conditional' && !shouldUseProxy) {
+      // Si es modo condicional y hay error CORS, reintentar con proxy
+      if (useProxy === 'conditional' && isCorsError(xhr, url)) {
         retryWithProxy();
       } else {
         fail(new Error('Request failed'));

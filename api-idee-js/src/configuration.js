@@ -130,14 +130,15 @@
   IDEE.config('PROXY_POST_URL', `${(location.protocol !== 'file' && location.protocol !== 'file:') ? location.protocol : 'https:'}\${api-idee.proxy_post.url}`);
 
   /**
-   * Email del administrador al que el usuario puede solicitar un dominio
-   * rechazado por el proxy. Vacio: no se ofrece la solicitud.
+   * Indica si se ofrece al usuario solicitar por correo un dominio rechazado
+   * por el proxy. El destinatario lo fija el servidor (proxy.domain_request_email).
+   * Con false el proxy sigue bloqueando los dominios; solo no se muestra el aviso.
    * @const
    * @type {string}
    * @public
    * @api stable
    */
-  IDEE.config('DOMAIN_REQUEST_EMAIL', '${api-idee.proxy.domain_request_email}');
+  IDEE.config('DOMAIN_REQUEST', '${api-idee.proxy.domain_request.enabled}');
 
   /**
    * The static resources URL
